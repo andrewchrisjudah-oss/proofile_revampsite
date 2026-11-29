@@ -1,0 +1,239 @@
+const pages = Array.from(document.querySelectorAll('[data-page]'));
+const navLinks = Array.from(document.querySelectorAll('[data-nav]'));
+const primaryNav = document.querySelector('.primary-nav');
+const menuToggle = document.querySelector('.menu-toggle');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const allowedPages = ['nccn', 'students', 'campuses', 'outcomes', 'events'];
+let activePage = 'nccn';
+
+function showPage(name, scroll = true) {
+  const nextPage = allowedPages.includes(name) ? name : activePage;
+  activePage = nextPage;
+  pages.forEach((page) => {
+    const active = page.dataset.page === nextPage;
+    page.hidden = !active;
+    page.classList.toggle('is-active', active);
+  });
+  navLinks.forEach((link) => link.classList.toggle('is-active', link.dataset.nav === nextPage));
+  primaryNav.classList.remove('is-open');
+  menuToggle.setAttribute('aria-expanded', 'false');
+  document.title = `${nextPage === 'nccn' ? 'NCCN' : nextPage[0].toUpperCase() + nextPage.slice(1)} · Proofile`;
+  if (scroll) window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+}
+
+function syncRoute() {
+  const hash = window.location.hash.slice(1);
+  if (allowedPages.includes(hash)) showPage(hash);
+  else if (!hash) showPage('nccn', false);
+}
+
+navLinks.forEach((link) => link.addEventListener('click', () => {
+  const pageName = link.dataset.nav;
+  if (pageName === activePage) showPage(pageName);
+}));
+window.addEventListener('hashchange', syncRoute);
+menuToggle.addEventListener('click', () => {
+  const open = !primaryNav.classList.contains('is-open');
+  primaryNav.classList.toggle('is-open', open);
+  menuToggle.setAttribute('aria-expanded', String(open));
+});
+
+const revealNodes = Array.from(document.querySelectorAll('.reveal'));
+if ('IntersectionObserver' in window && !reducedMotion) {
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: .12 });
+  revealNodes.forEach((node) => revealObserver.observe(node));
+} else {
+  revealNodes.forEach((node) => node.classList.add('is-visible'));
+}
+
+const networkStories = {
+  NCCN: 'Connect campuses, students and opportunity in one national ecosystem.',
+  Students: 'Build readiness, certify skills and make potential visible beyond marks.',
+  Campuses: 'Expand national presence, collaboration and measurable career outcomes.',
+  Industry: 'Reach prepared student talent through a connected campus network.'
+};
+const networkTitle = document.getElementById('network-title');
+const networkCopy = document.getElementById('network-copy');
+document.querySelectorAll('[data-network]').forEach((node) => {
+  node.addEventListener('click', () => {
+    document.querySelectorAll('[data-network]').forEach((peer) => peer.classList.toggle('is-active', peer === node));
+    networkTitle.textContent = node.dataset.network;
+    networkCopy.textContent = networkStories[node.dataset.network];
+  });
+});
+
+const profileLabels = ['Identity', 'Pitch video', 'Proof of work', 'Passions'];
+const profileTrack = document.querySelector('.profile-track');
+const profileButtons = Array.from(document.querySelectorAll('[data-profile-step]'));
+const profileLabel = document.getElementById('profile-label');
+const profileCount = document.getElementById('profile-count');
+const profileVideo = document.querySelector('.video-slide video');
+const videoToggle = document.querySelector('.video-toggle');
+let profileIndex = 0;
+
+function showProfileStep(index, userTriggered = false) {
+  profileIndex = (index + profileLabels.length) % profileLabels.length;
+  profileTrack.style.transform = `translateY(-${profileIndex * 100}%)`;
+  profileButtons.forEach((button) => button.classList.toggle('is-active', Number(button.dataset.profileStep) === profileIndex));
+  profileLabel.textContent = profileLabels[profileIndex];
+  profileCount.textContent = `${profileIndex + 1} / ${profileLabels.length}`;
+  if (profileIndex === 1 && userTriggered) profileVideo.play().catch(() => {});
+  else if (profileIndex !== 1) profileVideo.pause();
+}
+
+profileButtons.forEach((button) => button.addEventListener('click', () => showProfileStep(Number(button.dataset.profileStep), true)));
+document.querySelector('.play-demo').addEventListener('click', () => showProfileStep(1, true));
+videoToggle.addEventListener('click', () => {
+  if (profileVideo.paused) profileVideo.play().catch(() => {});
+  else profileVideo.pause();
+});
+profileVideo.addEventListener('play', () => videoToggle.querySelector('span').textContent = 'Ⅱ');
+profileVideo.addEventListener('pause', () => videoToggle.querySelector('span').textContent = '▶');
+
+if (!reducedMotion) {
+  window.setInterval(() => {
+    if (activePage === 'students' && profileVideo.paused) showProfileStep(profileIndex + 1);
+  }, 4300);
+}
+
+const copyButton = document.querySelector('[data-copy-link]');
+copyButton.addEventListener('click', async () => {
+  const status = copyButton.parentElement.querySelector('small');
+  try {
+    await navigator.clipboard.writeText('https://proofile.in/andrew');
+    status.textContent = 'Link copied — ready to share';
+  } catch {
+    status.textContent = 'proofile.in/andrew';
+  }
+  window.setTimeout(() => status.textContent = '', 2400);
+});
+
+const aiForm = document.querySelector('.ai-form');
+const aiInput = document.getElementById('ai-input');
+const aiWelcome = document.querySelector('.ai-welcome');
+const aiUser = document.querySelector('.ai-user');
+const aiAnswer = document.querySelector('.ai-answer');
+const aiThinking = document.querySelector('.ai-thinking');
+
+function answerFor(question) {
+  const value = question.toLowerCase();
+  if (value.includes('leadership')) return 'Andrew’s strongest leadership evidence is his role as Registration & Marketing Lead for Interface ’26. It connects event ownership, communication and execution, supported by a verified achievement in his Proofile.';
+  if (value.includes('product') || value.includes('intern') || value.includes('fit')) return 'He shows promising fit for an entry-level product internship. His B.C.A. foundation, interface-focused event work, published thinking and hackathon interests suggest technical fluency, communication and initiative.';
+  if (value.includes('best') || value.includes('strength') || value.includes('skill')) return 'Andrew stands out at connecting technology with people. His profile shows technical education, event leadership and clear written communication—evidence that he can explain ideas, coordinate teams and turn plans into visible outcomes.';
+  return 'Andrew is a B.C.A. student building evidence across technology, communication and leadership. His strongest signals are verified event work, published thinking and active interest in hackathons and community-led projects.';
+}
+
+function askProfile(question) {
+  const clean = question.trim();
+  if (!clean) return;
+  aiWelcome.hidden = true;
+  aiUser.hidden = false;
+  aiUser.textContent = clean;
+  aiAnswer.hidden = true;
+  aiThinking.hidden = false;
+  aiInput.value = '';
+  window.setTimeout(() => {
+    aiThinking.hidden = true;
+    aiAnswer.textContent = answerFor(clean);
+    aiAnswer.hidden = false;
+  }, reducedMotion ? 0 : 650);
+}
+
+document.querySelectorAll('[data-question]').forEach((button) => button.addEventListener('click', () => askProfile(button.dataset.question)));
+aiForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  askProfile(aiInput.value);
+});
+
+const outcomes = [
+  ['01', 'Greater National Exposure', 'Pan-India campus and peer network.', 'Available', 'Available'],
+  ['02', 'Wider Internship & Job Access', 'Direct NCCN career opportunities.', 'Available', 'Priority Access'],
+  ['03', 'Stronger Industry Connections', 'Engage companies and talent networks.', 'Network Access', 'Priority Access'],
+  ['04', 'Exclusive Industry Learning', 'Sessions with practitioners and leaders.', 'Shared Access', 'Exclusive Masterclasses'],
+  ['05', 'Student Skills & Readiness', 'Structured skill-development programs.', 'Not included', 'Available'],
+  ['06', 'Student Potential & Aspirations', 'Discover strengths and career pathways.', 'Not included', 'Available'],
+  ['07', 'Demonstrate & Certify Skills', 'Recognized skill-validation assessments.', 'Not included', 'Available'],
+  ['08', 'Inter-College Collaboration', 'Cross-campus events and student projects.', 'Participation', 'Enhanced Participation'],
+  ['09', 'Measurable Career Readiness', 'Data insights tracking student progress.', 'Not included', 'Available'],
+  ['10', 'Institutional National Visibility', 'Showcase campus and student achievements.', 'Network Presence', 'Enhanced Visibility']
+];
+
+function showOutcome(index) {
+  const [number, title, description, member, premium] = outcomes[index];
+  document.querySelectorAll('[data-outcome]').forEach((button) => button.classList.toggle('is-active', Number(button.dataset.outcome) === index));
+  document.getElementById('outcome-number').textContent = number;
+  document.getElementById('outcome-title').textContent = title;
+  document.getElementById('outcome-description').textContent = description;
+  document.getElementById('member-result').textContent = member;
+  document.getElementById('premium-result').textContent = premium;
+}
+document.querySelectorAll('[data-outcome]').forEach((button) => button.addEventListener('click', () => showOutcome(Number(button.dataset.outcome))));
+
+const eventFormats = {
+  hackathon: { word: 'Campus', name: 'Hack the Future', copy: 'Build fast, mentor deeply and spotlight student problem-solvers.', title: 'Hack the<br>Future', date: '18–19 December · Bengaluru' },
+  career: { word: 'Career', name: 'Career Connect', copy: 'Bring employers and emerging talent into one focused campus experience.', title: 'Career<br>Connect', date: '24 January · Your campus' },
+  showcase: { word: 'Student', name: 'Student Showcase', copy: 'Turn projects, skills and creative work into visible proof.', title: 'Student<br>Showcase', date: '08 February · National stream' },
+  masterclass: { word: 'Industry', name: 'Industry Masterclass', copy: 'Create direct learning moments with practitioners and leaders.', title: 'Industry<br>Masterclass', date: '15 February · Hybrid' },
+  community: { word: 'Community', name: 'Campus Community', copy: 'Help students find peers, collaborators and shared momentum.', title: 'Campus<br>Community', date: '02 March · Open meetup' }
+};
+const eventWord = document.getElementById('event-word');
+
+function showEventFormat(key) {
+  const selected = eventFormats[key] || eventFormats.hackathon;
+  document.querySelectorAll('[data-event]').forEach((button) => button.classList.toggle('is-active', button.dataset.event === key));
+  eventWord.textContent = selected.word;
+  eventWord.classList.remove('word-animate');
+  void eventWord.offsetWidth;
+  eventWord.classList.add('word-animate');
+  document.getElementById('selected-event').textContent = selected.name;
+  document.getElementById('selected-event-copy').textContent = selected.copy;
+  document.getElementById('preview-title').innerHTML = selected.title;
+  document.getElementById('preview-date').textContent = selected.date;
+}
+document.querySelectorAll('[data-event]').forEach((button) => button.addEventListener('click', () => showEventFormat(button.dataset.event)));
+
+const eventWords = ['Campus', 'Career', 'Student', 'National'];
+let eventWordIndex = 0;
+if (!reducedMotion) {
+  window.setInterval(() => {
+    if (activePage !== 'events') return;
+    eventWordIndex = (eventWordIndex + 1) % eventWords.length;
+    eventWord.textContent = eventWords[eventWordIndex];
+    eventWord.classList.remove('word-animate');
+    void eventWord.offsetWidth;
+    eventWord.classList.add('word-animate');
+  }, 3800);
+}
+
+const flowStages = [
+  ['01 / Plan', 'Shape the experience.', 'Choose a format, date and audience. Start with a clean event page that feels unmistakably yours.', ['Flexible event formats', 'Campus-branded page', 'Simple registration rules'], 'Registration page', 'Ready to customize'],
+  ['02 / Invite', 'Reach the right people.', 'Share one clear destination across student communities, partner campuses and industry networks.', ['Audience segments', 'Shareable event link', 'Registration visibility'], 'Audience reach', 'Invitations ready'],
+  ['03 / Go live', 'Make the moment effortless.', 'Keep the event moving with a clear attendee journey, check-in flow and live updates.', ['Fast attendee check-in', 'Live agenda clarity', 'Host controls'], 'Live event', 'Doors open'],
+  ['04 / Measure', 'Turn activity into proof.', 'See participation, collaboration and outcomes—then carry that evidence into the wider NCCN story.', ['Participation overview', 'Outcome signals', 'Shareable event proof'], 'Event outcome', 'Report generated']
+];
+
+function showStage(index) {
+  const [number, title, copy, list, label, status] = flowStages[index];
+  document.querySelectorAll('[data-stage]').forEach((button) => button.classList.toggle('is-active', Number(button.dataset.stage) === index));
+  document.getElementById('stage-number').textContent = number;
+  document.getElementById('stage-title').textContent = title;
+  document.getElementById('stage-copy').textContent = copy;
+  document.getElementById('stage-list').innerHTML = list.map((item) => `<li>${item}</li>`).join('');
+  document.getElementById('preview-label').textContent = label;
+  document.getElementById('preview-status').textContent = status;
+}
+document.querySelectorAll('[data-stage]').forEach((button) => button.addEventListener('click', () => showStage(Number(button.dataset.stage))));
+document.querySelectorAll('[data-scroll-flow]').forEach((button) => button.addEventListener('click', () => document.getElementById('event-flow').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' })));
+
+showProfileStep(0);
+showOutcome(0);
+showEventFormat('hackathon');
+showStage(0);
+syncRoute();
