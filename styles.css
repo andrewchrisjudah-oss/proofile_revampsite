@@ -112,7 +112,6 @@ h1, h2, h3, p { margin: 0; }
 .wordmark-vanta i, .wordmark-cedar i { background: var(--mint); color: var(--ink); }
 .wordmark-kinetic strong { letter-spacing: .08em; text-transform: uppercase; }
 .wordmark-helio i { border-radius: .65rem; background: var(--orange); color: var(--ink); }
-.company-marquee:hover .company-track, .company-marquee:focus-within .company-track { animation-play-state: paused; }
 
 /* Students */
 .page-students { background: var(--charcoal); color: var(--cream); }
@@ -361,7 +360,7 @@ h1, h2, h3, p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   .company-marquee { overflow-x: hidden; mask-image: none; }
-  .company-track { animation: none !important; }
+  .company-track { animation: company-conveyor 28s linear infinite !important; }
 }
 
 /* Minimal navigation and layout refinement */
