@@ -59,10 +59,10 @@ if ('IntersectionObserver' in window && !reducedMotion) {
 }
 
 const networkStories = {
-  NCCN: 'Connect campuses, students and opportunity in one national ecosystem.',
-  Students: 'Build readiness, certify skills and make potential visible beyond marks.',
-  Campuses: 'Expand national presence, collaboration and measurable career outcomes.',
-  Industry: 'Reach prepared student talent through a connected campus network.'
+  NCCN: 'A shared national grid connecting institutions, verified talent and corporate opportunity.',
+  Students: 'Build a portable, verified career identity with projects, skills and video pitches.',
+  Campuses: 'Become active national nodes with greater visibility, collaboration and readiness insight.',
+  Industry: 'Reach an efficient cluster of verified campuses and student talent nationwide.'
 };
 const networkTitle = document.getElementById('network-title');
 const networkCopy = document.getElementById('network-copy');
@@ -366,16 +366,9 @@ aiForm.addEventListener('submit', (event) => {
 });
 
 const outcomes = [
-  ['01', 'Greater National Exposure', 'Pan-India campus and peer network.', 'Available', 'Available'],
-  ['02', 'Wider Internship & Job Access', 'Direct NCCN career opportunities.', 'Available', 'Priority Access'],
-  ['03', 'Stronger Industry Connections', 'Engage companies and talent networks.', 'Network Access', 'Priority Access'],
-  ['04', 'Exclusive Industry Learning', 'Sessions with practitioners and leaders.', 'Shared Access', 'Exclusive Masterclasses'],
-  ['05', 'Student Skills & Readiness', 'Structured skill-development programs.', 'Not included', 'Available'],
-  ['06', 'Student Potential & Aspirations', 'Discover strengths and career pathways.', 'Not included', 'Available'],
-  ['07', 'Demonstrate & Certify Skills', 'Recognized skill-validation assessments.', 'Not included', 'Available'],
-  ['08', 'Inter-College Collaboration', 'Cross-campus events and student projects.', 'Participation', 'Enhanced Participation'],
-  ['09', 'Measurable Career Readiness', 'Data insights tracking student progress.', 'Not included', 'Available'],
-  ['10', 'Institutional National Visibility', 'Showcase campus and student achievements.', 'Network Presence', 'Enhanced Visibility']
+  ['01–02', 'Viksit Explore', 'Digital identity, passion profiling and career-interest discovery establish the readiness baseline.', 'Department-level baseline analytics', 'Identity and direction'],
+  ['03–04', 'Viksit Discover', 'Skill validation, assessments, masterclasses and community learning turn discovery into evidence.', 'SPARK readiness insights', 'Validated skills and peer learning'],
+  ['05–07', 'Viksit Career', 'Verified portfolios, video pitches, internships and national drives prepare talent for placement.', 'Curated talent pools', 'National placement readiness']
 ];
 
 function showOutcome(index) {
