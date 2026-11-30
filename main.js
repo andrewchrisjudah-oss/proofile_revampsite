@@ -382,6 +382,44 @@ function showOutcome(index) {
 }
 document.querySelectorAll('[data-outcome]').forEach((button) => button.addEventListener('click', () => showOutcome(Number(button.dataset.outcome))));
 
+const impactStories = {
+  connectivity: {
+    institutionTitle: 'Join the national hiring grid',
+    institutionCopy: 'Become an active campus node connected to employers and peer institutions across India.',
+    studentTitle: 'Go beyond campus walls',
+    studentCopy: 'Connect with peers, mentors and recruiters beyond the local campus network.'
+  },
+  visibility: {
+    institutionTitle: 'Put campus talent in national view',
+    institutionCopy: 'Showcase verified student talent to corporate acquisition leaders across the network.',
+    studentTitle: 'Make verified ability visible',
+    studentCopy: 'Present skills, projects and video pitches as credible proof—not just claims.'
+  },
+  opportunities: {
+    institutionTitle: 'Attract shared opportunities',
+    institutionCopy: 'Bring multi-campus drives, masterclasses and industry partnerships into the institution.',
+    studentTitle: 'Access more ways to begin',
+    studentCopy: 'Discover internships, hackathons, fellowships and verified placement opportunities.'
+  },
+  insights: {
+    institutionTitle: 'Act on readiness intelligence',
+    institutionCopy: 'Use department-level signals to focus career interventions where they matter most.',
+    studentTitle: 'Follow a visible progression path',
+    studentCopy: 'Move through a clear roadmap from career discovery to job readiness.'
+  }
+};
+
+function showImpact(key) {
+  const story = impactStories[key] || impactStories.connectivity;
+  document.querySelectorAll('[data-impact]').forEach((button) => button.classList.toggle('is-active', button.dataset.impact === key));
+  document.getElementById('impact-institution-title').textContent = story.institutionTitle;
+  document.getElementById('impact-institution-copy').textContent = story.institutionCopy;
+  document.getElementById('impact-student-title').textContent = story.studentTitle;
+  document.getElementById('impact-student-copy').textContent = story.studentCopy;
+}
+
+document.querySelectorAll('[data-impact]').forEach((button) => button.addEventListener('click', () => showImpact(button.dataset.impact)));
+
 const eventFormats = {
   hackathon: { word: 'Campus', name: 'Hack the Future', copy: 'Build fast, mentor deeply and spotlight student problem-solvers.', title: 'Hack the<br>Future', date: '18–19 December · Bengaluru' },
   career: { word: 'Career', name: 'Career Connect', copy: 'Bring employers and emerging talent into one focused campus experience.', title: 'Career<br>Connect', date: '24 January · Your campus' },
