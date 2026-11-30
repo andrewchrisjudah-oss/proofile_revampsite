@@ -132,12 +132,62 @@ const questStrength = document.getElementById('quest-strength');
 const questStreak = document.getElementById('quest-streak');
 const runnerStatus = document.getElementById('runner-status');
 const questComplete = document.getElementById('quest-complete');
+const profileQuest = document.getElementById('profile-quest');
+const questCardModal = document.getElementById('quest-card-modal');
+const questCardIcon = document.getElementById('quest-card-icon');
+const questCardTitle = document.getElementById('quest-card-title');
+const questCardContent = document.getElementById('quest-card-content');
+const questCardContinue = document.getElementById('quest-card-continue');
+const questCardDetails = {
+  identity: {
+    title: 'Identity', icon: 'AJ', content: `<div class="quest-card-identity"><div class="quest-identity-person"><span>Verified student</span><strong>Andrew Judah</strong><small>Bengaluru, Karnataka</small></div><div class="quest-detail-panel"><div><span>Education</span><strong>B.C.A — Computer Application</strong></div><div><span>Campus</span><strong>Christ University</strong></div><div><span>Graduating class</span><strong>2027</strong></div><div><span>Shareable profile</span><strong>proofile.in/andrew</strong></div></div></div>`
+  },
+  pitch: {
+    title: 'Pitch video', icon: '▶', content: `<video class="quest-card-video" controls muted playsinline src="assets/profile-animation.mp4"></video><p class="quest-card-copy">Andrew’s 48-second introduction brings his voice, confidence and ambition into the profile before the first interview.</p>`
+  },
+  proof: {
+    title: 'Proof of work', icon: '✓', content: `<div class="quest-proof-list"><div class="quest-proof-item"><div><span>Leadership</span><strong>Interface ’26 — Registration & marketing lead</strong></div><b>Verified</b></div><div class="quest-proof-item"><div><span>Published article</span><strong>The Future Belongs to Those Who Build It</strong></div><b>Blog</b></div><div class="quest-proof-item"><div><span>Student initiative</span><strong>Techleons ’25 — Wall of Passion</strong></div><b>Featured</b></div></div>`
+  },
+  passions: {
+    title: 'Passions', icon: '✦', content: `<div class="quest-passion-list"><span>Cricket</span><span>Music</span><span>Hackathons</span><span>Riding</span><span>Gaming</span><span>Community</span></div><div class="quest-card-strength"><div><span>Proofile strength</span><strong>86%</strong></div><i><b></b></i></div>`
+  }
+};
 let questLane = 1;
 let questRunning = false;
 let questSpawnTimer;
 let questSpawnCount = 0;
 let questStreakValue = 0;
 let unlockedQuest = new Set();
+let questResumeAfterCard = false;
+let questPreviousFocus;
+
+function openQuestCard(key) {
+  const details = questCardDetails[key];
+  if (!details || !unlockedQuest.has(key)) return;
+  questResumeAfterCard = questRunning && unlockedQuest.size < questComponents.length;
+  questRunning = false;
+  window.clearInterval(questSpawnTimer);
+  questPreviousFocus = document.activeElement;
+  questCardIcon.textContent = details.icon;
+  questCardTitle.textContent = details.title;
+  questCardContent.innerHTML = details.content;
+  questCardContinue.textContent = unlockedQuest.size === questComponents.length ? 'View completed profile' : 'Continue the run';
+  profileQuest.classList.add('is-card-open');
+  questCardModal.hidden = false;
+  questCardContinue.focus();
+}
+
+function closeQuestCard() {
+  const openVideo = questCardContent.querySelector('video');
+  if (openVideo) openVideo.pause();
+  questCardModal.hidden = true;
+  profileQuest.classList.remove('is-card-open');
+  if (questResumeAfterCard && activePage === 'students') {
+    questRunning = true;
+    questSpawnTimer = window.setInterval(spawnRunnerItem, 1700);
+  }
+  if (questPreviousFocus && typeof questPreviousFocus.focus === 'function') questPreviousFocus.focus();
+}
 
 function setQuestLane(nextLane) {
   questLane = Math.max(0, Math.min(2, nextLane));
@@ -152,6 +202,8 @@ function updateQuestPanel() {
   document.querySelectorAll('[data-quest-slot]').forEach((slot) => {
     const unlocked = unlockedQuest.has(slot.dataset.questSlot);
     slot.classList.toggle('is-unlocked', unlocked);
+    slot.tabIndex = unlocked ? 0 : -1;
+    slot.setAttribute('aria-label', `${slot.dataset.questSlot} profile card ${unlocked ? 'unlocked' : 'locked'}`);
     slot.querySelector('b').textContent = unlocked ? 'Collected' : 'Locked';
   });
   if (unlockedQuest.size === questComponents.length) {
@@ -172,6 +224,7 @@ function flashRunner(className) {
 function resolveRunnerItem(item) {
   if (!questRunning || !item.isConnected) return;
   const itemLane = Number(item.dataset.lane);
+  let collectedKey = '';
   if (item.dataset.type === 'token') {
     const component = questComponents.find((entry) => entry.key === item.dataset.component);
     if (itemLane === questLane) {
@@ -180,6 +233,7 @@ function resolveRunnerItem(item) {
       flashRunner('is-collecting');
       runnerStatus.textContent = `${component.label} collected. Keep running.`;
       updateQuestPanel();
+      collectedKey = component.key;
     } else {
       runnerStatus.textContent = `${component.label} passed by — it will return.`;
     }
@@ -194,6 +248,7 @@ function resolveRunnerItem(item) {
     updateQuestPanel();
   }
   item.remove();
+  if (collectedKey) window.setTimeout(() => openQuestCard(collectedKey), 180);
 }
 
 function spawnRunnerItem() {
@@ -223,6 +278,8 @@ function spawnRunnerItem() {
 
 function startQuest(reset = false) {
   window.clearInterval(questSpawnTimer);
+  questCardModal.hidden = true;
+  profileQuest.classList.remove('is-card-open');
   runnerItems.replaceChildren();
   if (reset) {
     unlockedQuest = new Set();
@@ -244,7 +301,16 @@ document.querySelectorAll('[data-runner-move]').forEach((button) => button.addEv
 }));
 questStart.addEventListener('click', () => startQuest(true));
 questRestart.addEventListener('click', () => startQuest(true));
+questCardContinue.addEventListener('click', closeQuestCard);
+document.querySelectorAll('[data-quest-close]').forEach((button) => button.addEventListener('click', closeQuestCard));
+document.querySelectorAll('[data-quest-slot]').forEach((slot) => {
+  slot.addEventListener('click', () => openQuestCard(slot.dataset.questSlot));
+  slot.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openQuestCard(slot.dataset.questSlot); }
+  });
+});
 window.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !questCardModal.hidden) { closeQuestCard(); return; }
   if (!questRunning || activePage !== 'students') return;
   if (event.key === 'ArrowLeft' || event.key.toLowerCase() === 'a') { event.preventDefault(); setQuestLane(questLane - 1); }
   if (event.key === 'ArrowRight' || event.key.toLowerCase() === 'd') { event.preventDefault(); setQuestLane(questLane + 1); }

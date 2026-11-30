@@ -197,6 +197,18 @@
             <button class="text-link quest-restart" id="quest-restart" type="button">Restart run</button>
           </aside>
         </div>
+
+        <div class="quest-card-modal" id="quest-card-modal" role="dialog" aria-modal="true" aria-labelledby="quest-card-title" hidden>
+          <div class="quest-card-backdrop" data-quest-close></div>
+          <article class="quest-unlock-card">
+            <button class="quest-card-close" type="button" data-quest-close aria-label="Close profile card">×</button>
+            <p>Profile component unlocked</p>
+            <div class="quest-card-icon" id="quest-card-icon">AJ</div>
+            <h3 id="quest-card-title">Identity</h3>
+            <div class="quest-card-content" id="quest-card-content"></div>
+            <button class="button button-orange quest-card-continue" id="quest-card-continue" type="button">Continue the run</button>
+          </article>
+        </div>
       </section>
 
       <div class="student-statement section-shell reveal"><p class="eyebrow"><span></span>The USP</p><h2>A résumé lists claims.<br>A Proofile <em>shows the person.</em></h2><p>Every component adds context. Together, they create a credible identity that can be shared with one link and understood in seconds.</p></div>
