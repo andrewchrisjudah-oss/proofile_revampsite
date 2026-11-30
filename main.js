@@ -75,7 +75,8 @@ document.querySelectorAll('[data-network]').forEach((node) => {
 });
 
 const profileLabels = ['Identity', 'Pitch video', 'Proof of work', 'Passions'];
-const profileTrack = document.querySelector('.profile-track');
+const profileExperience = document.querySelector('.profile-experience');
+const profileSlides = Array.from(document.querySelectorAll('.profile-slide'));
 const profileButtons = Array.from(document.querySelectorAll('[data-profile-step]'));
 const profileLabel = document.getElementById('profile-label');
 const profileCount = document.getElementById('profile-count');
@@ -85,12 +86,21 @@ let profileIndex = 0;
 
 function showProfileStep(index, userTriggered = false) {
   profileIndex = (index + profileLabels.length) % profileLabels.length;
-  profileTrack.style.transform = `translateY(-${profileIndex * 100}%)`;
+  profileSlides.forEach((slide, slideIndex) => {
+    slide.classList.toggle('is-active', slideIndex === profileIndex);
+    slide.classList.toggle('is-before', slideIndex < profileIndex);
+    slide.classList.toggle('is-after', slideIndex > profileIndex);
+    slide.setAttribute('aria-hidden', String(slideIndex !== profileIndex));
+    slide.inert = slideIndex !== profileIndex;
+  });
   profileButtons.forEach((button) => button.classList.toggle('is-active', Number(button.dataset.profileStep) === profileIndex));
   profileLabel.textContent = profileLabels[profileIndex];
   profileCount.textContent = `${profileIndex + 1} / ${profileLabels.length}`;
-  if (profileIndex === 1 && userTriggered) profileVideo.play().catch(() => {});
-  else if (profileIndex !== 1) profileVideo.pause();
+  profileExperience.classList.remove('is-playing');
+  void profileExperience.offsetWidth;
+  if (!reducedMotion) profileExperience.classList.add('is-playing');
+  if (profileIndex === 1) profileVideo.play().catch(() => {});
+  else profileVideo.pause();
 }
 
 profileButtons.forEach((button) => button.addEventListener('click', () => showProfileStep(Number(button.dataset.profileStep), true)));
@@ -102,11 +112,10 @@ videoToggle.addEventListener('click', () => {
 profileVideo.addEventListener('play', () => videoToggle.querySelector('span').textContent = 'Ⅱ');
 profileVideo.addEventListener('pause', () => videoToggle.querySelector('span').textContent = '▶');
 
-if (!reducedMotion) {
-  window.setInterval(() => {
-    if (activePage === 'students' && profileVideo.paused) showProfileStep(profileIndex + 1);
-  }, 4300);
-}
+showProfileStep(0);
+if (!reducedMotion) window.setInterval(() => {
+  if (activePage === 'students') showProfileStep(profileIndex + 1);
+}, 5200);
 
 const copyButton = document.querySelector('[data-copy-link]');
 copyButton.addEventListener('click', async () => {

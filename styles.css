@@ -116,11 +116,19 @@ h1, h2, h3, p { margin: 0; }
 .profile-chip:hover, .profile-chip.is-active { transform: translateX(.35rem); border-color: var(--orange); background: rgba(36, 70, 69, .72); }
 .profile-chip span { font-size: .88rem; font-weight: 500; }
 .profile-chip small { color: var(--dark-muted); font-size: .72rem; }
-.profile-phone { position: relative; z-index: 2; width: 100%; height: 590px; padding: .7rem; overflow: hidden; border: 1px solid rgba(244, 241, 232, .24); border-radius: 3rem; background: #111817; box-shadow: 0 38px 100px rgba(0, 0, 0, .4); transform: perspective(1000px) rotateY(-2deg); }
+.profile-phone { position: relative; z-index: 2; width: 100%; height: 590px; padding: .7rem; overflow: hidden; border: 1px solid rgba(244, 241, 232, .24); border-radius: 3rem; background: #111817; box-shadow: 0 38px 100px rgba(0, 0, 0, .4); transform: perspective(1000px) rotateY(-2deg); transition: transform .8s cubic-bezier(.2,.8,.2,1), box-shadow .8s ease; }
+.profile-phone:has(.video-slide.is-active) { transform: perspective(1000px) rotateY(1.5deg) translateY(-5px); box-shadow: 0 46px 120px rgba(0,0,0,.5); }
 .phone-bar { height: 3.4rem; padding: 0 1rem; display: flex; align-items: center; justify-content: space-between; color: #c8d0ce; font-size: .7rem; }
 .phone-bar b { font-weight: 400; }
-.profile-track { height: calc(100% - 3.4rem); transition: transform .65s cubic-bezier(.2, .8, .2, 1); }
-.profile-slide { height: 100%; padding: 1.5rem; border-radius: 2.25rem; background: var(--cream); color: var(--ink); }
+.profile-track { position: relative; height: calc(100% - 3.4rem); perspective: 900px; }
+.profile-slide { position: absolute; inset: 0; height: 100%; padding: 1.5rem; overflow: hidden; border-radius: 2.25rem; background: var(--cream); color: var(--ink); opacity: 0; pointer-events: none; transform: translateY(44%) scale(.9) rotateX(-5deg); transform-origin: 50% 100%; filter: blur(4px); transition: transform .8s cubic-bezier(.16,1,.3,1), opacity .45s ease, filter .6s ease; }
+.profile-slide.is-before { transform: translateY(-44%) scale(.9) rotateX(5deg); transform-origin: 50% 0; }
+.profile-slide.is-active { z-index: 3; opacity: 1; pointer-events: auto; transform: translateY(0) scale(1) rotateX(0); filter: none; }
+.profile-slide.is-active > * { animation: profile-scene-in .65s both cubic-bezier(.16,1,.3,1); }
+.profile-slide.is-active > *:nth-child(2) { animation-delay: .08s; }
+.profile-slide.is-active > *:nth-child(3) { animation-delay: .15s; }
+.profile-slide.is-active > *:nth-child(4) { animation-delay: .22s; }
+.profile-slide.is-active > *:nth-child(5) { animation-delay: .29s; }
 .identity-slide { text-align: center; }
 .profile-cover { height: 7.5rem; margin: -1.5rem -1.5rem 0; border-radius: 2.25rem 2.25rem 0 0; background: var(--forest); }
 .profile-avatar { width: 4.7rem; height: 4.7rem; margin: -2.35rem auto 0; display: grid; place-items: center; border: .35rem solid var(--cream); border-radius: 50%; background: var(--charcoal); color: var(--cream); font-family: var(--serif); font-size: 1.7rem; }
@@ -154,6 +162,15 @@ h1, h2, h3, p { margin: 0; }
 .profile-status i { width: .55rem; height: .55rem; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 .35rem rgba(158, 224, 197, .12); }
 .profile-status strong { font-size: .76rem; font-weight: 500; }
 .profile-status span { margin-left: auto; color: var(--dark-muted); font-size: .7rem; }
+.profile-progress { width: 3.25rem; height: 2px; overflow: hidden; border-radius: 99px; background: rgba(244,241,232,.16); }
+.profile-progress b { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--orange); transform: scaleX(0); transform-origin: left; }
+.profile-experience.is-playing .profile-progress b { animation: profile-progress 5.2s linear forwards; }
+.profile-chip { overflow: hidden; }
+.profile-chip::after { content: ""; width: 0; height: 1px; margin-top: .15rem; background: var(--orange); transition: width .55s cubic-bezier(.16,1,.3,1); }
+.profile-chip.is-active::after { width: 2.4rem; }
+
+@keyframes profile-scene-in { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes profile-progress { to { transform: scaleX(1); } }
 .student-statement { padding-block: 6rem; display: grid; grid-template-columns: .6fr 1.2fr .8fr; gap: 2.5rem; border-top: 1px solid var(--line-dark); }
 .student-statement h2 { font-family: var(--serif); font-size: clamp(2.7rem, 4.4vw, 4.6rem); line-height: .95; font-weight: 400; }
 .student-statement>p:last-child { color: var(--dark-muted); line-height: 1.7; }
