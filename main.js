@@ -4,6 +4,7 @@ const primaryNav = document.querySelector('.primary-nav');
 const menuToggle = document.querySelector('.menu-toggle');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const allowedPages = ['nccn', 'students', 'campuses', 'outcomes', 'events'];
+const pageTitles = { nccn: 'NCCN', students: 'Students', campuses: 'Campuses', outcomes: 'Viksit Campus', events: 'Events' };
 let activePage = 'nccn';
 
 function showPage(name, scroll = true) {
@@ -22,7 +23,7 @@ function showPage(name, scroll = true) {
   });
   primaryNav.classList.remove('is-open');
   menuToggle.setAttribute('aria-expanded', 'false');
-  document.title = `${nextPage === 'nccn' ? 'NCCN' : nextPage[0].toUpperCase() + nextPage.slice(1)} · Proofile`;
+  document.title = `${pageTitles[nextPage]} · Proofile`;
   if (scroll) window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
 }
 
