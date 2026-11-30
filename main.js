@@ -14,7 +14,12 @@ function showPage(name, scroll = true) {
     page.hidden = !active;
     page.classList.toggle('is-active', active);
   });
-  navLinks.forEach((link) => link.classList.toggle('is-active', link.dataset.nav === nextPage));
+  navLinks.forEach((link) => {
+    const active = link.dataset.nav === nextPage;
+    link.classList.toggle('is-active', active);
+    if (active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
   primaryNav.classList.remove('is-open');
   menuToggle.setAttribute('aria-expanded', 'false');
   document.title = `${nextPage === 'nccn' ? 'NCCN' : nextPage[0].toUpperCase() + nextPage.slice(1)} · Proofile`;
