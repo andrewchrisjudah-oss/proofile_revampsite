@@ -97,6 +97,23 @@ h1, h2, h3, p { margin: 0; }
 .band-links { grid-column: 2 / -1; padding-top: 1.6rem; display: flex; gap: 2rem; border-top: 1px solid var(--line-dark); }
 .band-links a { color: var(--orange); font-size: .9rem; }
 
+/* Company conveyor */
+.company-loop { padding-block: 4.5rem 5rem; overflow: hidden; background: var(--charcoal); color: var(--cream); }
+.company-loop-heading { display: flex; align-items: end; justify-content: space-between; gap: 2rem; }
+.company-loop-heading h2 { max-width: 38rem; font-family: var(--serif); font-size: clamp(2.5rem, 4vw, 4.2rem); line-height: .98; font-weight: 400; text-align: right; }
+.company-marquee { margin-top: 3rem; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+.company-track { width: max-content; display: flex; animation: company-conveyor 28s linear infinite; will-change: transform; }
+.company-group { display: flex; gap: 1rem; padding-right: 1rem; }
+.company-card { width: 14rem; min-height: 9rem; padding: 1.4rem; display: flex; align-items: center; justify-content: center; gap: .75rem; border: 1px solid rgba(36,70,69,.12); border-radius: 1.4rem; background: var(--paper); color: var(--ink); box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+.company-card i { min-width: 2.35rem; height: 2.35rem; display: grid; place-items: center; border-radius: 50%; background: var(--forest); color: var(--cream); font-size: .72rem; font-style: normal; letter-spacing: .04em; }
+.company-card strong { font-size: 1rem; font-weight: 600; white-space: nowrap; }
+.wordmark-arbor strong, .wordmark-meridian strong { font-family: var(--serif); font-size: 1.15rem; font-weight: 400; }
+.wordmark-arbor i { background: var(--orange); color: var(--ink); }
+.wordmark-vanta i, .wordmark-cedar i { background: var(--mint); color: var(--ink); }
+.wordmark-kinetic strong { letter-spacing: .08em; text-transform: uppercase; }
+.wordmark-helio i { border-radius: .65rem; background: var(--orange); color: var(--ink); }
+.company-marquee:hover .company-track, .company-marquee:focus-within .company-track { animation-play-state: paused; }
+
 /* Students */
 .page-students { background: var(--charcoal); color: var(--cream); }
 .student-hero { min-height: 760px; padding-block: 4.8rem; display: grid; grid-template-columns: .8fr 1.2fr; gap: 3rem; align-items: center; }
@@ -299,6 +316,7 @@ h1, h2, h3, p { margin: 0; }
 @keyframes float-b { from { translate: -4px 6px; } to { translate: 4px -8px; } }
 @keyframes think { from { opacity: .3; transform: translateY(2px); } to { opacity: 1; transform: translateY(-2px); } }
 @keyframes word-in { from { opacity: .15; transform: translateY(.6rem); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes company-conveyor { to { transform: translateX(-50%); } }
 .word-animate { animation: word-in .4s cubic-bezier(.2,.8,.2,1); }
 
 @media (max-width: 1100px) {
@@ -319,6 +337,7 @@ h1, h2, h3, p { margin: 0; }
   .hero-copy h1, .inner-hero h1 { font-size: clamp(3.7rem, 16vw, 5.5rem); letter-spacing: -.2rem; }
   .home-hero, .student-hero { padding-block: 4rem; }.network-stage { min-height: 540px; }.network-rings { width: 29rem; height: 29rem; }.network-students { left: 0; }.network-campuses { right: 0; }.network-industry { left: 2%; }.network-readout { right: 0; }
   .band-inner, .student-statement, .section-heading, .flow-heading { grid-template-columns: 1fr; gap: 1.5rem; }.band-links { grid-column: auto; }
+  .company-loop-heading { align-items: flex-start; flex-direction: column; }.company-loop-heading h2 { max-width: 32rem; text-align: left; }.company-card { width: 12.5rem; min-height: 8rem; }
   .profile-experience { grid-template-columns: 1fr; padding-top: 1rem; }.profile-chips { grid-template-columns: 1fr 1fr; order: 2; }.profile-phone { width: min(23rem, 100%); margin-inline: auto; }.profile-chip:hover, .profile-chip.is-active { transform: translateY(-3px); }
   .ai-shell { grid-template-columns: 1fr; }.ai-prompts { border-right: 0; border-bottom: 1px solid var(--line-dark); }.ai-prompts button { min-height: 3rem; }
   .membership-grid { grid-template-columns: 1fr; }.membership-card { min-height: 34rem; padding: 2rem; }
@@ -341,6 +360,8 @@ h1, h2, h3, p { margin: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .company-marquee { overflow-x: hidden; mask-image: none; }
+  .company-track { animation: none !important; }
 }
 
 /* Minimal navigation and layout refinement */
