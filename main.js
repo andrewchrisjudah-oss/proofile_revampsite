@@ -117,6 +117,139 @@ if (!reducedMotion) window.setInterval(() => {
   if (activePage === 'students') showProfileStep(profileIndex + 1);
 }, 5200);
 
+const questComponents = [
+  { key: 'identity', label: 'Identity', icon: 'AJ' },
+  { key: 'pitch', label: 'Pitch video', icon: '▶' },
+  { key: 'proof', label: 'Proof of work', icon: '✓' },
+  { key: 'passions', label: 'Passions', icon: '✦' }
+];
+const runnerItems = document.getElementById('runner-items');
+const runnerAvatar = document.getElementById('runner-avatar');
+const runnerOverlay = document.getElementById('runner-overlay');
+const questStart = document.getElementById('quest-start');
+const questRestart = document.getElementById('quest-restart');
+const questStrength = document.getElementById('quest-strength');
+const questStreak = document.getElementById('quest-streak');
+const runnerStatus = document.getElementById('runner-status');
+const questComplete = document.getElementById('quest-complete');
+let questLane = 1;
+let questRunning = false;
+let questSpawnTimer;
+let questSpawnCount = 0;
+let questStreakValue = 0;
+let unlockedQuest = new Set();
+
+function setQuestLane(nextLane) {
+  questLane = Math.max(0, Math.min(2, nextLane));
+  runnerAvatar.classList.remove('lane-0', 'lane-1', 'lane-2');
+  runnerAvatar.classList.add(`lane-${questLane}`);
+  runnerAvatar.setAttribute('aria-label', `Your runner in lane ${questLane + 1}`);
+}
+
+function updateQuestPanel() {
+  questStrength.textContent = `${unlockedQuest.size * 25}%`;
+  questStreak.textContent = String(questStreakValue);
+  document.querySelectorAll('[data-quest-slot]').forEach((slot) => {
+    const unlocked = unlockedQuest.has(slot.dataset.questSlot);
+    slot.classList.toggle('is-unlocked', unlocked);
+    slot.querySelector('b').textContent = unlocked ? 'Collected' : 'Locked';
+  });
+  if (unlockedQuest.size === questComponents.length) {
+    questRunning = false;
+    window.clearInterval(questSpawnTimer);
+    questComplete.hidden = false;
+    runnerStatus.textContent = 'Run complete — your whole Proofile is now unlocked.';
+  }
+}
+
+function flashRunner(className) {
+  runnerAvatar.classList.remove('is-hit', 'is-collecting');
+  void runnerAvatar.offsetWidth;
+  runnerAvatar.classList.add(className);
+  window.setTimeout(() => runnerAvatar.classList.remove(className), 420);
+}
+
+function resolveRunnerItem(item) {
+  if (!questRunning || !item.isConnected) return;
+  const itemLane = Number(item.dataset.lane);
+  if (item.dataset.type === 'token') {
+    const component = questComponents.find((entry) => entry.key === item.dataset.component);
+    if (itemLane === questLane) {
+      unlockedQuest.add(component.key);
+      questStreakValue += 1;
+      flashRunner('is-collecting');
+      runnerStatus.textContent = `${component.label} collected. Keep running.`;
+      updateQuestPanel();
+    } else {
+      runnerStatus.textContent = `${component.label} passed by — it will return.`;
+    }
+  } else if (itemLane === questLane) {
+    questStreakValue = 0;
+    flashRunner('is-hit');
+    runnerStatus.textContent = 'Distraction hit. Change lanes and rebuild your streak.';
+    updateQuestPanel();
+  } else {
+    questStreakValue += 1;
+    runnerStatus.textContent = 'Clean move. Distraction avoided.';
+    updateQuestPanel();
+  }
+  item.remove();
+}
+
+function spawnRunnerItem() {
+  if (!questRunning || activePage !== 'students') return;
+  const locked = questComponents.filter((component) => !unlockedQuest.has(component.key));
+  if (!locked.length) return;
+  const item = document.createElement('div');
+  const lane = Math.floor(Math.random() * 3);
+  const isToken = questSpawnCount % 2 === 0;
+  item.dataset.lane = String(lane);
+  item.style.setProperty('--lane-x', `${[22, 50, 78][lane]}%`);
+  item.className = `runner-item ${isToken ? 'runner-token' : 'runner-obstacle'}`;
+  if (isToken) {
+    const component = locked[questSpawnCount % locked.length];
+    item.dataset.type = 'token';
+    item.dataset.component = component.key;
+    item.innerHTML = `<i>${component.icon}</i><strong>${component.label}</strong>`;
+  } else {
+    item.dataset.type = 'obstacle';
+    item.innerHTML = '<span>!</span>';
+    item.setAttribute('aria-label', 'Distraction obstacle');
+  }
+  questSpawnCount += 1;
+  item.addEventListener('animationend', () => resolveRunnerItem(item), { once: true });
+  runnerItems.appendChild(item);
+}
+
+function startQuest(reset = false) {
+  window.clearInterval(questSpawnTimer);
+  runnerItems.replaceChildren();
+  if (reset) {
+    unlockedQuest = new Set();
+    questStreakValue = 0;
+    questSpawnCount = 0;
+    questComplete.hidden = true;
+  }
+  setQuestLane(1);
+  questRunning = true;
+  runnerOverlay.hidden = true;
+  runnerStatus.textContent = 'Run started — move into the lane of the next profile card.';
+  updateQuestPanel();
+  spawnRunnerItem();
+  questSpawnTimer = window.setInterval(spawnRunnerItem, 1700);
+}
+
+document.querySelectorAll('[data-runner-move]').forEach((button) => button.addEventListener('click', () => {
+  if (questRunning) setQuestLane(questLane + Number(button.dataset.runnerMove));
+}));
+questStart.addEventListener('click', () => startQuest(true));
+questRestart.addEventListener('click', () => startQuest(true));
+window.addEventListener('keydown', (event) => {
+  if (!questRunning || activePage !== 'students') return;
+  if (event.key === 'ArrowLeft' || event.key.toLowerCase() === 'a') { event.preventDefault(); setQuestLane(questLane - 1); }
+  if (event.key === 'ArrowRight' || event.key.toLowerCase() === 'd') { event.preventDefault(); setQuestLane(questLane + 1); }
+});
+
 const copyButton = document.querySelector('[data-copy-link]');
 copyButton.addEventListener('click', async () => {
   const status = copyButton.parentElement.querySelector('small');

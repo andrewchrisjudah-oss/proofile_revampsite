@@ -151,6 +151,54 @@
         </div>
       </div>
 
+      <section class="profile-quest" id="profile-quest" aria-labelledby="quest-title">
+        <div class="section-shell quest-heading reveal">
+          <p class="eyebrow light"><span></span>Proofile Quest</p>
+          <h2 id="quest-title">Run your story.<br><em>Build your Proofile.</em></h2>
+          <p>Move across the career track, collect every part of your profile and avoid the distractions. Each checkpoint makes your story stronger.</p>
+        </div>
+
+        <div class="section-shell quest-layout reveal">
+          <div class="runner-shell" data-runner>
+            <div class="runner-hud">
+              <span>Proofile strength <strong id="quest-strength">0%</strong></span>
+              <span>Streak <strong id="quest-streak">0</strong></span>
+            </div>
+            <div class="runner-world">
+              <div class="runner-horizon"><span>Career Boulevard</span><i></i><i></i><i></i></div>
+              <div class="runner-road" aria-label="Three lane career track">
+                <i class="lane-line lane-line-left"></i><i class="lane-line lane-line-right"></i>
+                <div class="runner-items" id="runner-items"></div>
+                <div class="runner-avatar lane-1" id="runner-avatar" aria-label="Your runner in the middle lane"><span>AJ</span><small>You</small></div>
+                <div class="runner-overlay" id="runner-overlay">
+                  <small>Collect all four profile components</small>
+                  <strong>Your career run starts here.</strong>
+                  <button class="button button-orange" id="quest-start" type="button">Start the run</button>
+                </div>
+              </div>
+            </div>
+            <div class="runner-controls" aria-label="Runner controls">
+              <button type="button" data-runner-move="-1" aria-label="Move left">← <span>Left</span></button>
+              <p>Use A / D or arrow keys</p>
+              <button type="button" data-runner-move="1" aria-label="Move right"><span>Right</span> →</button>
+            </div>
+            <p class="runner-status" id="runner-status" aria-live="polite">Ready when you are.</p>
+          </div>
+
+          <aside class="quest-profile" aria-label="Profile components collected">
+            <div class="quest-profile-head"><span>Live build</span><strong>Andrew's Proofile</strong></div>
+            <ol class="quest-slots">
+              <li data-quest-slot="identity"><i>AJ</i><div><strong>Identity</strong><span>First impression</span></div><b>Locked</b></li>
+              <li data-quest-slot="pitch"><i>▶</i><div><strong>Pitch video</strong><span>Speak for yourself</span></div><b>Locked</b></li>
+              <li data-quest-slot="proof"><i>✓</i><div><strong>Proof of work</strong><span>Show real evidence</span></div><b>Locked</b></li>
+              <li data-quest-slot="passions"><i>✦</i><div><strong>Passions</strong><span>Beyond the marks</span></div><b>Locked</b></li>
+            </ol>
+            <div class="quest-complete" id="quest-complete" hidden><span>Profile complete</span><strong>Your whole story is now visible.</strong></div>
+            <button class="text-link quest-restart" id="quest-restart" type="button">Restart run</button>
+          </aside>
+        </div>
+      </section>
+
       <div class="student-statement section-shell reveal"><p class="eyebrow"><span></span>The USP</p><h2>A résumé lists claims.<br>A Proofile <em>shows the person.</em></h2><p>Every component adds context. Together, they create a credible identity that can be shared with one link and understood in seconds.</p></div>
 
       <div class="ai-section" id="student-ai">
