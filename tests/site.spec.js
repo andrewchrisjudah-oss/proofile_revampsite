@@ -35,6 +35,14 @@ test.describe('Proofile revamp', () => {
     await expect(page).toHaveURL(/#advisors$/);
     await expect(page.locator('#advisors-title')).toBeVisible();
     await expect(page.locator('.advisor-list article')).toHaveCount(6);
+    await expect(page.locator('[data-about-photo]')).toHaveCount(6);
+    await page.locator('[data-about-next]').click();
+    await expect(page.locator('#about-reel-count')).toHaveText('02');
+    await page.locator('.about-photo.is-active').click();
+    await expect(page.locator('.about-photo-detail')).toBeVisible();
+    await expect(page.locator('#about-detail-title')).toHaveText('Direction');
+    await page.locator('[data-about-close]').click();
+    await expect(page.locator('.about-photo-detail')).toBeHidden();
 
     const routes = [
       ['Students', 'students', '#student-title'],

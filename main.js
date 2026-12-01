@@ -6,9 +6,10 @@ const navDropdown = document.querySelector('.nav-dropdown');
 const menuToggle = document.querySelector('.menu-toggle');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const allowedPages = ['nccn', 'students', 'campuses', 'outcomes', 'companies', 'events', 'advisors', 'login'];
-const pageTitles = { nccn: 'NCCN', students: 'Students', campuses: 'College Membership', outcomes: 'Colleges', companies: 'Companies', events: 'Host Your Event', advisors: 'Advisors', login: 'Login' };
+const pageTitles = { nccn: 'NCCN', students: 'Students', campuses: 'College Membership', outcomes: 'Colleges', companies: 'Companies', events: 'Host Your Event', advisors: 'About Us', login: 'Login' };
 let activePage = 'nccn';
 let studentIntroTimeline;
+let aboutIntroTimeline;
 
 if (window.gsap && window.ScrollTrigger) {
   gsap.registerPlugin(ScrollTrigger);
@@ -17,6 +18,10 @@ if (window.gsap && window.ScrollTrigger) {
 
 function animatePageIn(page) {
   if (!window.gsap || reducedMotion || !page) return;
+  if (page.dataset.page === 'advisors') {
+    animateAboutHero(page);
+    return;
+  }
   if (page.dataset.page === 'students') {
     animateStudentHero(page);
     return;
@@ -31,6 +36,27 @@ function animatePageIn(page) {
   if (supporting) {
     sequence.fromTo(supporting, { autoAlpha: .46, y: 10, scale: .99 }, { autoAlpha: 1, y: 0, scale: 1, duration: .64, clearProps: 'transform,opacity,visibility' }, .08);
   }
+}
+
+function animateAboutHero(page) {
+  const reel = page.querySelector('.about-reel');
+  const headingPieces = reel ? Array.from(reel.querySelectorAll('.about-reel-heading > *')) : [];
+  const photos = reel ? Array.from(reel.querySelectorAll('.about-photo')) : [];
+  const controls = reel?.querySelector('.about-reel-controls');
+  if (!reel || !photos.length) return;
+  if (aboutIntroTimeline) aboutIntroTimeline.kill();
+  requestAnimationFrame(() => moveAboutPhoto(0, false));
+  aboutIntroTimeline = gsap.timeline({
+    defaults: { ease: 'power3.out' },
+    onComplete: () => {
+      gsap.set([...headingPieces, ...photos, controls], { clearProps: 'transform,opacity,visibility' });
+      aboutIntroTimeline = null;
+    }
+  });
+  aboutIntroTimeline
+    .fromTo(headingPieces, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: .56, stagger: .06 }, 0)
+    .fromTo(photos, { autoAlpha: 0, y: 80, scale: .9 }, { autoAlpha: 1, y: 0, scale: 1, duration: .78, stagger: { each: .07, from: 'center' } }, .18)
+    .fromTo(controls, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .42 }, .68);
 }
 
 function animateStudentHero(page) {
@@ -152,6 +178,81 @@ if (companyLoop && marqueeToggle) {
       onLeaveBack: () => companyLoop.classList.add('is-offscreen')
     });
   }
+}
+
+const aboutReel = document.querySelector('.about-reel');
+const aboutViewport = document.querySelector('.about-reel-viewport');
+const aboutTrack = document.querySelector('.about-reel-track');
+const aboutPhotos = Array.from(document.querySelectorAll('[data-about-photo]'));
+const aboutDetail = document.querySelector('.about-photo-detail');
+const aboutDetailImage = document.getElementById('about-detail-image');
+const aboutDetailTitle = document.getElementById('about-detail-title');
+const aboutDetailCopy = document.getElementById('about-detail-copy');
+const aboutCount = document.getElementById('about-reel-count');
+let aboutIndex = 0;
+let aboutTimer;
+
+function moveAboutPhoto(index, animate = true) {
+  if (!aboutViewport || !aboutTrack || !aboutPhotos.length) return;
+  aboutIndex = (index + aboutPhotos.length) % aboutPhotos.length;
+  const activePhoto = aboutPhotos[aboutIndex];
+  const targetX = (aboutViewport.clientWidth / 2) - activePhoto.offsetLeft - (activePhoto.offsetWidth / 2);
+  aboutPhotos.forEach((photo, photoIndex) => {
+    const active = photoIndex === aboutIndex;
+    photo.classList.toggle('is-active', active);
+    photo.setAttribute('aria-pressed', String(active));
+  });
+  aboutCount.textContent = String(aboutIndex + 1).padStart(2, '0');
+  if (window.gsap && animate && !reducedMotion) gsap.to(aboutTrack, { x: targetX, duration: .72, ease: 'power3.inOut', overwrite: 'auto' });
+  else if (window.gsap) gsap.set(aboutTrack, { x: targetX });
+  else aboutTrack.style.transform = `translateX(${targetX}px)`;
+}
+
+function openAboutDetail(photo) {
+  if (!aboutDetail || !photo) return;
+  const image = photo.querySelector('img');
+  aboutDetailImage.src = image.src;
+  aboutDetailImage.alt = image.alt;
+  aboutDetailTitle.textContent = photo.dataset.title;
+  aboutDetailCopy.textContent = photo.dataset.copy;
+  aboutDetail.hidden = false;
+  if (!window.gsap || reducedMotion) return;
+  const figure = aboutDetail.querySelector('figure');
+  const copy = aboutDetail.querySelector('div');
+  gsap.timeline({ defaults: { ease: 'power3.out' } })
+    .fromTo(aboutDetail, { autoAlpha: 0 }, { autoAlpha: 1, duration: .25 }, 0)
+    .fromTo(figure, { autoAlpha: 0, x: -48, scale: .97 }, { autoAlpha: 1, x: 0, scale: 1, duration: .62 }, .05)
+    .fromTo(copy.children, { autoAlpha: 0, x: 32 }, { autoAlpha: 1, x: 0, duration: .5, stagger: .06 }, .18);
+}
+
+function closeAboutDetail() {
+  if (!aboutDetail || aboutDetail.hidden) return;
+  if (!window.gsap || reducedMotion) {
+    aboutDetail.hidden = true;
+    return;
+  }
+  gsap.to(aboutDetail, { autoAlpha: 0, duration: .25, ease: 'power2.in', onComplete: () => {
+    aboutDetail.hidden = true;
+    gsap.set(aboutDetail, { clearProps: 'opacity,visibility' });
+  } });
+}
+
+aboutPhotos.forEach((photo, index) => photo.addEventListener('click', () => {
+  moveAboutPhoto(index);
+  openAboutDetail(photo);
+}));
+document.querySelector('[data-about-prev]')?.addEventListener('click', () => moveAboutPhoto(aboutIndex - 1));
+document.querySelector('[data-about-next]')?.addEventListener('click', () => moveAboutPhoto(aboutIndex + 1));
+document.querySelector('[data-about-close]')?.addEventListener('click', closeAboutDetail);
+window.addEventListener('resize', () => {
+  if (activePage === 'advisors') moveAboutPhoto(aboutIndex, false);
+});
+
+if (aboutReel && !reducedMotion) {
+  aboutTimer = window.setInterval(() => {
+    if (activePage !== 'advisors' || document.hidden || !aboutDetail?.hidden || aboutReel.matches(':hover') || aboutReel.matches(':focus-within')) return;
+    moveAboutPhoto(aboutIndex + 1);
+  }, 3800);
 }
 
 const profileLabels = ['Identity', 'Pitch video', 'Proof of work', 'Passions'];

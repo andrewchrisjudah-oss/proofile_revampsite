@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=proofile-core-8">
+  <link rel="stylesheet" href="styles.css?v=proofile-core-9">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -333,6 +333,33 @@
     </section>
 
     <section class="page page-advisors" data-page="advisors" aria-labelledby="advisors-title" hidden>
+      <section class="about-reel" aria-labelledby="about-reel-title">
+        <div class="about-reel-heading">
+          <span>About us · A visual story</span>
+          <h2 id="about-reel-title">Different roads.<br>One direction.</h2>
+          <p>Proofile moves when people with different perspectives choose to build the same future.</p>
+        </div>
+        <div class="about-reel-viewport">
+          <div class="about-reel-track">
+            <button class="about-photo" type="button" data-about-photo data-title="Momentum" data-copy="Progress begins when potential is given a visible path forward."><img src="./assets/about/about-01.jpg" alt="Orange sports car moving through a city street"><span><small>01</small><strong>Momentum</strong></span></button>
+            <button class="about-photo" type="button" data-about-photo data-title="Direction" data-copy="A strong network helps every learner see where effort can take them."><img src="./assets/about/about-02.jpg" alt="Dark sports car driving on an open road"><span><small>02</small><strong>Direction</strong></span></button>
+            <button class="about-photo" type="button" data-about-photo data-title="Ambition" data-copy="We build for students who are ready to make their work impossible to overlook."><img src="./assets/about/about-03.jpg" alt="Green performance car photographed from the rear"><span><small>03</small><strong>Ambition</strong></span></button>
+            <button class="about-photo" type="button" data-about-photo data-title="Craft" data-copy="Every detail should help a student tell a clearer and more credible story."><img src="./assets/about/about-04.jpg" alt="Black performance car parked beneath autumn trees"><span><small>04</small><strong>Craft</strong></span></button>
+            <button class="about-photo" type="button" data-about-photo data-title="Movement" data-copy="Careers are not static documents. They grow through action, evidence and community."><img src="./assets/about/about-05.jpg" alt="Sports car driving through a city at night"><span><small>05</small><strong>Movement</strong></span></button>
+            <button class="about-photo" type="button" data-about-photo data-title="Focus" data-copy="One permanent identity brings skills, passions and proof into a single view."><img src="./assets/about/about-06.jpg" alt="Red performance car inside a concrete garage"><span><small>06</small><strong>Focus</strong></span></button>
+          </div>
+        </div>
+        <div class="about-reel-controls">
+          <button type="button" data-about-prev aria-label="Previous image">←</button>
+          <span><b id="about-reel-count">01</b> / 06</span>
+          <button type="button" data-about-next aria-label="Next image">→</button>
+        </div>
+        <div class="about-photo-detail" aria-live="polite" hidden>
+          <figure><img id="about-detail-image" src="./assets/about/about-01.jpg" alt=""></figure>
+          <div><span>Proofile perspective</span><h3 id="about-detail-title">Momentum</h3><p id="about-detail-copy">Progress begins when potential is given a visible path forward.</p><button class="text-link" type="button" data-about-close>Back to the story</button></div>
+        </div>
+      </section>
+
       <div class="advisors-hero section-shell">
         <div class="inner-hero reveal">
           <p class="eyebrow"><span></span>About Proofile</p>
@@ -448,6 +475,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-  <script src="main.js?v=proofile-core-8"></script>
+  <script src="main.js?v=proofile-core-9"></script>
 </body>
 </html>
