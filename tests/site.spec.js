@@ -51,6 +51,7 @@ test.describe('Proofile revamp', () => {
     await expect(page.locator('#profile-label')).toHaveText('Proof of work');
 
     await page.getByRole('link', { name: 'Companies', exact: true }).first().click();
+    await expect(page.getByRole('link', { name: 'Company login', exact: true })).toHaveAttribute('href', 'https://company.proofile.in/signin');
     const secondCandidate = page.locator('[data-candidate]').nth(1);
     const candidateName = await secondCandidate.locator('strong').textContent();
     await secondCandidate.click();
