@@ -1,21 +1,30 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type="software" data-radius="soft" data-buttons="solid" data-motion="reduced-aware">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="NCCN is a national career infrastructure connecting higher education institutions, verified student talent and corporate recruiters.">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#f5f2e9">
+  <meta property="og:title" content="Proofile × NCCN">
+  <meta property="og:description" content="A national career network for campuses, verified student talent and corporate recruiters.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="./assets/proofile-wordmark.png">
+  <meta name="twitter:card" content="summary_large_image">
   <title>Proofile × NCCN</title>
+  <link rel="icon" href="./assets/proofile-wordmark.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=proofile-core-5">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=proofile-core-6">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
 
   <header class="site-header">
     <a class="brand" href="#nccn" data-nav="nccn" aria-label="Proofile NCCN home">
-      <span class="brand-image"><img src="assets/proofile-logo.png" alt="Proofile.in — Hiring Simplified"></span>
+      <span class="brand-image"><img src="./assets/proofile-wordmark.png" alt="Proofile.in — Hiring Simplified"></span>
       <small>/ NCCN</small>
     </a>
 
@@ -81,10 +90,13 @@
         </div>
       </section>
 
-      <section class="company-loop" aria-labelledby="company-loop-title">
+      <section class="company-loop is-offscreen" aria-labelledby="company-loop-title">
         <div class="section-shell company-loop-heading reveal">
-          <p class="eyebrow light"><span></span>Illustrative opportunity network</p>
-          <h2 id="company-loop-title">National access, beyond local boundaries.</h2>
+          <div>
+            <p class="eyebrow light"><span></span>Illustrative opportunity network</p>
+            <h2 id="company-loop-title">National access, beyond local boundaries.</h2>
+          </div>
+          <button class="marquee-toggle" type="button" data-marquee-toggle aria-pressed="false">Pause motion</button>
         </div>
         <div class="company-marquee" aria-label="Example partner companies">
           <div class="company-track">
@@ -377,8 +389,10 @@
     </section>
   </main>
 
-  <footer class="site-footer"><a class="brand" href="#nccn" data-nav="nccn"><span class="brand-image"><img src="assets/proofile-logo.png" alt="Proofile.in — Hiring Simplified"></span><small>/ NCCN</small></a><p>Connecting campus talent to national opportunities.</p><nav aria-label="Footer navigation"><a href="#students" data-nav="students">Students</a><a href="#outcomes" data-nav="outcomes">Colleges</a><a href="#companies" data-nav="companies">Companies</a><a href="#events" data-nav="events">Host Your Event</a><a href="#login" data-nav="login">Login</a></nav></footer>
+  <footer class="site-footer"><a class="brand" href="#nccn" data-nav="nccn"><span class="brand-image"><img src="./assets/proofile-wordmark.png" alt="Proofile.in — Hiring Simplified"></span><small>/ NCCN</small></a><p>Connecting campus talent to national opportunities.</p><nav aria-label="Footer navigation"><a href="#students" data-nav="students">Students</a><a href="#outcomes" data-nav="outcomes">Colleges</a><a href="#companies" data-nav="companies">Companies</a><a href="#events" data-nav="events">Host Your Event</a><a href="#login" data-nav="login">Login</a></nav></footer>
 
-  <script src="main.js?v=proofile-core-5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script src="main.js?v=proofile-core-6"></script>
 </body>
 </html>

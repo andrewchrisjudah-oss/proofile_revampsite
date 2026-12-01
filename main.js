@@ -1,4 +1,5 @@
 const pages = Array.from(document.querySelectorAll('[data-page]'));
+if (new URLSearchParams(window.location.search).has('motion-review')) document.documentElement.classList.add('motion-review');
 const navLinks = Array.from(document.querySelectorAll('[data-nav]'));
 const primaryNav = document.querySelector('.primary-nav');
 const menuToggle = document.querySelector('.menu-toggle');
@@ -6,6 +7,25 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 const allowedPages = ['nccn', 'students', 'campuses', 'outcomes', 'companies', 'events', 'login'];
 const pageTitles = { nccn: 'NCCN', students: 'Students', campuses: 'College Membership', outcomes: 'Colleges', companies: 'Companies', events: 'Host Your Event', login: 'Login' };
 let activePage = 'nccn';
+
+if (window.gsap && window.ScrollTrigger) {
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.defaults({ duration: .62, ease: 'power3.out' });
+}
+
+function animatePageIn(page) {
+  if (!window.gsap || reducedMotion || !page) return;
+  const primary = page.querySelector('.hero-copy, .inner-hero, .event-copy, .login-heading');
+  const supporting = page.querySelector('.network-stage, .profile-experience, .membership-grid, .outcome-layout, .company-dashboard, .floating-events, .login-options');
+  const sequence = gsap.timeline({ defaults: { ease: 'power3.out' } });
+  if (primary) {
+    const pieces = gsap.utils.toArray(primary.children).filter((node) => !node.matches('.eyebrow'));
+    sequence.fromTo(pieces, { autoAlpha: .38, y: 12 }, { autoAlpha: 1, y: 0, duration: .56, stagger: .04, clearProps: 'transform,opacity,visibility' }, 0);
+  }
+  if (supporting) {
+    sequence.fromTo(supporting, { autoAlpha: .46, y: 10, scale: .99 }, { autoAlpha: 1, y: 0, scale: 1, duration: .64, clearProps: 'transform,opacity,visibility' }, .08);
+  }
+}
 
 function showPage(name, scroll = true) {
   const nextPage = allowedPages.includes(name) ? name : activePage;
@@ -24,13 +44,16 @@ function showPage(name, scroll = true) {
   primaryNav.classList.remove('is-open');
   menuToggle.setAttribute('aria-expanded', 'false');
   document.title = `${pageTitles[nextPage]} · Proofile`;
+  animatePageIn(pages.find((page) => page.dataset.page === nextPage));
   if (scroll) window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
 }
 
 function syncRoute() {
   const hash = window.location.hash.slice(1);
-  if (allowedPages.includes(hash)) showPage(hash);
-  else if (!hash) showPage('nccn', false);
+  const destination = allowedPages.includes(hash) ? hash : (!hash ? 'nccn' : activePage);
+  const shouldTransition = destination !== activePage && !reducedMotion && typeof document.startViewTransition === 'function';
+  if (shouldTransition) document.startViewTransition(() => showPage(destination));
+  else showPage(destination, Boolean(hash));
 }
 
 navLinks.forEach((link) => link.addEventListener('click', () => {
@@ -44,20 +67,7 @@ menuToggle.addEventListener('click', () => {
   menuToggle.setAttribute('aria-expanded', String(open));
 });
 
-const revealNodes = Array.from(document.querySelectorAll('.reveal'));
-if ('IntersectionObserver' in window && !reducedMotion) {
-  const revealObserver = new IntersectionObserver((entries, observer) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: .12 });
-  revealNodes.forEach((node) => revealObserver.observe(node));
-} else {
-  revealNodes.forEach((node) => node.classList.add('is-visible'));
-}
+document.querySelectorAll('.reveal').forEach((node) => node.classList.add('is-visible'));
 
 const networkStories = {
   NCCN: 'A shared national grid connecting institutions, verified talent and corporate opportunity.',
@@ -72,8 +82,32 @@ document.querySelectorAll('[data-network]').forEach((node) => {
     document.querySelectorAll('[data-network]').forEach((peer) => peer.classList.toggle('is-active', peer === node));
     networkTitle.textContent = node.dataset.network;
     networkCopy.textContent = networkStories[node.dataset.network];
+    if (window.gsap && !reducedMotion) {
+      gsap.fromTo('.network-readout', { autoAlpha: .5, y: 8 }, { autoAlpha: 1, y: 0, duration: .35, ease: 'power2.out', clearProps: 'transform,opacity,visibility' });
+    }
   });
 });
+
+const companyLoop = document.querySelector('.company-loop');
+const marqueeToggle = document.querySelector('[data-marquee-toggle]');
+if (companyLoop && marqueeToggle) {
+  marqueeToggle.addEventListener('click', () => {
+    const paused = companyLoop.classList.toggle('is-paused');
+    marqueeToggle.setAttribute('aria-pressed', String(paused));
+    marqueeToggle.textContent = paused ? 'Resume motion' : 'Pause motion';
+  });
+  if (window.ScrollTrigger && !reducedMotion) {
+    ScrollTrigger.create({
+      trigger: companyLoop,
+      start: 'top bottom',
+      end: 'bottom top',
+      onEnter: () => companyLoop.classList.remove('is-offscreen'),
+      onEnterBack: () => companyLoop.classList.remove('is-offscreen'),
+      onLeave: () => companyLoop.classList.add('is-offscreen'),
+      onLeaveBack: () => companyLoop.classList.add('is-offscreen')
+    });
+  }
+}
 
 const profileLabels = ['Identity', 'Pitch video', 'Proof of work', 'Passions'];
 const profileExperience = document.querySelector('.profile-experience');
