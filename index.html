@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=cream-burnt-orange-1">
+  <link rel="stylesheet" href="styles.css?v=profile-carousel-1">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -70,13 +70,13 @@
           </div>
         </div>
 
-        <div class="network-stage reveal" aria-label="Interactive NCCN network">
-          <div class="network-rings" aria-hidden="true"><i></i><i></i><i></i></div>
-          <button class="network-node network-center is-active" type="button" data-network="NCCN"><strong>NCCN</strong><small>National Campus<br>Career Network</small></button>
-          <button class="network-node network-students" type="button" data-network="Students"><strong>Students</strong><small>Develop potential</small></button>
-          <button class="network-node network-campuses" type="button" data-network="Campuses"><strong>Campuses</strong><small>Build visibility</small></button>
-          <button class="network-node network-industry" type="button" data-network="Industry"><strong>Industry</strong><small>Meet talent</small></button>
-          <div class="network-readout" aria-live="polite"><span>Network effect</span><strong id="network-title">NCCN</strong><p id="network-copy">A shared national grid connecting institutions, verified talent and corporate opportunity.</p></div>
+        <div class="home-video-stage reveal">
+          <div class="home-video-phone">
+            <video id="home-profile-video" muted loop playsinline disablepictureinpicture preload="metadata" poster="assets/lekha-profile-poster.webp" width="384" height="848" aria-label="Lekha’s Proofile profile walkthrough">
+              <source src="assets/lekha-profile.mp4?v=loop-1" type="video/mp4">
+              <a href="assets/lekha-profile.mp4?v=loop-1">Watch Lekha’s Proofile walkthrough</a>
+            </video>
+          </div>
         </div>
       </div>
 
@@ -134,6 +134,7 @@
           <div class="band-links"><a href="#students" data-nav="students">Explore the student experience</a><a href="#events" data-nav="events">Host an NCCN event</a></div>
         </div>
       </div>
+      <div class="public-content section-shell" data-public-content></div>
     </section>
 
     <section class="page page-students" data-page="students" aria-labelledby="student-title" hidden>
@@ -144,54 +145,43 @@
           <h1 id="student-title">One link.<br><em>Your whole story.</em></h1>
           <p class="lede">Not another static résumé. Proofile brings your pitch, education, skills, achievements, blogs and passions together in one living career identity.</p>
           <div class="hero-actions"><a class="button button-primary" href="#student-ai">Build my Proofile</a><button class="text-link play-demo" type="button">Play the walkthrough</button></div>
-          <div class="share-demo"><span>Your shareable link</span><button type="button" data-copy-link><b>proofile.in/andrew</b><i aria-hidden="true">⧉</i></button><small aria-live="polite"></small></div>
+          <div class="share-demo"><span>Student profile preview</span><button type="button" data-copy-link><b>Copy preview link</b><i aria-hidden="true">⧉</i></button><small aria-live="polite"></small></div>
         </div>
 
-        <div class="profile-experience reveal" aria-label="Animated Proofile profile example">
-          <div class="profile-orbit" aria-hidden="true"></div>
-          <div class="profile-chips" role="group" aria-label="Profile sections">
-            <button class="profile-chip is-active" type="button" data-profile-step="0"><span>Identity</span><small>First impression</small></button>
-            <button class="profile-chip" type="button" data-profile-step="1"><span>Pitch video</span><small>Speak for yourself</small></button>
-            <button class="profile-chip" type="button" data-profile-step="2"><span>Proof of work</span><small>Show real evidence</small></button>
-            <button class="profile-chip" type="button" data-profile-step="3"><span>Passions</span><small>Beyond the marks</small></button>
-          </div>
+        <div class="profile-experience reveal" aria-label="Lekhaa’s Proofile preview">
           <div class="profile-phone">
-            <div class="phone-bar"><span>9:41</span><b>proofile.in/andrew</b><span>•••</span></div>
+            <div class="phone-bar"><b>proofile.in</b></div>
             <div class="profile-track">
-              <article class="profile-slide identity-slide is-active">
-                <div class="profile-cover"></div><div class="profile-avatar">AJ</div>
-                <h2>Andrew Judah <span>✓</span></h2><p>Student · Bengaluru, Karnataka</p>
-                <button type="button">Share profile</button>
-                <div class="profile-info"><small>Academic details</small><strong>B.C.A — Computer Application</strong><span>Christ University · Class of 2027</span></div>
+              <article class="profile-slide screenshot-slide is-active" id="lekhaa-identity" tabindex="0" aria-label="Identity and academic details">
+                <div class="profile-crop identity-crop"><img src="assets/lekhaa-identity-source.png" width="1162" height="1600" alt="Lekhaa Balamurugan’s Proofile. Student in Bengaluru, Karnataka. Academic details: BBA, Deemed-to-be University, Class of 2027."></div>
               </article>
-              <article class="profile-slide video-slide">
-                <small>Pitch video</small>
-                <video muted loop playsinline preload="metadata" src="assets/profile-animation.mp4"></video>
-                <button class="video-toggle" type="button" aria-label="Play pitch video"><span>▶</span></button>
-                <strong>My 48-second story</strong><p>Let your voice, confidence and ambition show before the first interview.</p>
+              <article class="profile-slide screenshot-slide" id="lekhaa-proof" tabindex="0" aria-label="Proof of work">
+                <div class="profile-crop proof-crop"><img src="assets/lekhaa-proof-source.png" width="591" height="1280" alt="Featured In: Media Head of Live Illusion Productions at Christ University. My Blogs: Who are you when the world goes quiet? Published 13 April 2026."></div>
+                <div class="profile-crop award-crop"><img src="assets/lekhaa-award-source.png" width="384" height="848" alt="My Accomplishments: first place in reel making at Judach 2024, Christ Yeshwanthpur Campus."></div>
               </article>
-              <article class="profile-slide proof-slide">
-                <small>Proof of work</small><h2>Evidence, not claims.</h2>
-                <div><b>Interface ’26</b><span>Registration & marketing lead</span><small>Verified</small></div>
-                <div><b>The Future Belongs to Those Who Build It</b><span>Published article</span><small>Blog</small></div>
-                <div><b>Techleons ’25</b><span>Wall of Passion</span><small>Featured</small></div>
+              <article class="profile-slide video-slide" id="lekhaa-pitch" aria-label="Pitch video">
+                <video muted controls playsinline preload="metadata" src="assets/lekhaa-pitch.mp4" poster="assets/lekhaa-pitch-poster.webp" aria-label="Lekhaa Balamurugan’s spoken pitch"></video>
               </article>
-              <article class="profile-slide passion-slide">
-                <small>Beyond the classroom</small><h2>What makes Andrew, Andrew.</h2>
-                <div class="passion-grid"><span>Cricket</span><span>Music</span><span>Hackathons</span><span>Riding</span><span>Gaming</span><span>Community</span></div>
-                <div class="strength"><div><span>Proofile strength</span><b>86%</b></div><i><b></b></i></div>
+              <article class="profile-slide screenshot-slide" id="lekhaa-passion" tabindex="0" aria-label="Passion and hobbies">
+                <div class="profile-crop passion-crop"><img src="assets/lekhaa-passion-source.png" width="384" height="848" alt="Wall of Passion: Parinaam Foundation. Hobbies: Networking."></div>
               </article>
             </div>
-            <div class="profile-status"><i></i><strong id="profile-label">Identity</strong><div class="profile-progress" aria-hidden="true"><b></b></div><span id="profile-count">1 / 4</span></div>
           </div>
+          <div class="profile-chips" role="group" aria-label="Profile sections">
+            <button class="profile-chip is-active" type="button" data-profile-step="0" aria-controls="lekhaa-identity" aria-pressed="true">Identity</button>
+            <button class="profile-chip" type="button" data-profile-step="1" aria-controls="lekhaa-proof" aria-pressed="false">Proof of work</button>
+            <button class="profile-chip" type="button" data-profile-step="2" aria-controls="lekhaa-pitch" aria-pressed="false">Pitch video</button>
+            <button class="profile-chip" type="button" data-profile-step="3" aria-controls="lekhaa-passion" aria-pressed="false">Passion</button>
+          </div>
+          <div class="profile-status" aria-live="polite"><strong class="sr-only" id="profile-label">Identity</strong><span id="profile-count">1 / 4</span></div>
         </div>
       </div>
 
 
-      <div class="student-statement section-shell reveal"><p class="eyebrow"><span></span>The USP</p><h2>A résumé lists claims.<br>A Proofile <em>shows the person.</em></h2><p>Every component adds context. Together, they create a credible identity that can be shared with one link and understood in seconds.</p></div>
+      <div class="student-statement section-shell reveal"><h2>A résumé lists claims.<br>A Proofile <em>shows the person.</em></h2><p>Every component adds context. Together, they create a credible identity that can be shared with one link and understood in seconds.</p></div>
 
       <section class="student-benefits section-shell reveal" aria-labelledby="student-benefits-title">
-        <div><p class="eyebrow"><span></span>NCCN for students</p><h2 id="student-benefits-title">A clearer path from discovery to national opportunity.</h2></div>
+        <h2 id="student-benefits-title">A clearer path from discovery to national opportunity.</h2>
         <ol>
           <li><span>01</span><strong>Verified career identity</strong><p>A lifelong recruiter-ready profile of validated skills, certifications and projects.</p></li>
           <li><span>02</span><strong>National drive access</strong><p>Entry to pan-India placements, internships and corporate hiring challenges.</p></li>
@@ -203,17 +193,18 @@
 
       <div class="ai-section" id="student-ai">
         <div class="section-shell reveal">
-          <div class="section-heading"><p class="eyebrow light"><span></span>Proofile AI</p><h2>Don’t browse a profile.<br><em>Ask it.</em></h2><p>Turn verified profile information into direct, useful answers for students, recruiters and mentors.</p></div>
+          <div class="section-heading"><h2>Don’t browse a profile.<br><em>Ask it.</em></h2><p>Turn verified profile information into direct, useful answers for students, recruiters and mentors.</p></div>
           <div class="ai-shell">
-            <aside class="ai-prompts"><span>Try a question</span><button type="button" data-question="What is Andrew best at?">What is Andrew best at?</button><button type="button" data-question="Show his leadership proof">Show his leadership proof</button><button type="button" data-question="Is he a fit for a product internship?">Check product-role fit</button></aside>
+            <aside class="ai-prompts"><span>Try a question</span><button type="button" data-question="What has Lekhaa worked on?">What has Lekhaa worked on?</button><button type="button" data-question="Show her leadership experience">Show her leadership experience</button><button type="button" data-question="What is she passionate about?">What is she passionate about?</button></aside>
             <div class="ai-chat">
-              <div class="ai-top"><strong>Ask Andrew’s Proofile</strong><small>Verified context</small></div>
+              <div class="ai-top"><strong>Ask Lekhaa’s Proofile</strong><small>Profile preview</small></div>
               <div class="ai-conversation" aria-live="polite"><div class="ai-welcome"><strong>Meet the person behind the profile.</strong><p>Ask about skills, evidence, experiences or role fit.</p></div><div class="ai-user" hidden></div><div class="ai-answer" hidden></div><div class="ai-thinking" hidden><i></i><i></i><i></i><span>Reading verified components</span></div></div>
-              <form class="ai-form"><label class="sr-only" for="ai-input">Ask this Proofile a question</label><input id="ai-input" type="text" autocomplete="off" placeholder="Ask about Andrew’s skills, work or potential"><button type="submit">Ask</button></form>
+              <form class="ai-form"><label class="sr-only" for="ai-input">Ask this Proofile a question</label><input id="ai-input" type="text" autocomplete="off" placeholder="Ask about Lekhaa’s work or interests"><button type="submit">Ask</button></form>
             </div>
           </div>
         </div>
       </div>
+      <div class="public-content section-shell" data-public-content></div>
     </section>
 
     <section class="page page-campuses" data-page="campuses" aria-labelledby="campus-title" hidden>
@@ -227,11 +218,29 @@
         <ol><li><b>01</b><strong>Nominate a nodal officer</strong><span>Dean of Placements, TPO or Career Services Head</span></li><li><b>02</b><strong>Activate your campus node</strong><span>Create a verified presence and onboard eligible 18+ cohorts</span></li><li><b>03</b><strong>Enter national cohorts</strong><span>Connect students to drives, hackathons and masterclasses</span></li></ol>
       </div>
       <p class="membership-note section-shell">NCCN supports readiness, visibility and access; participation does not guarantee placement or employment.</p>
+      <div class="public-content section-shell" data-public-content></div>
     </section>
 
     <section class="page page-outcomes" data-page="outcomes" aria-labelledby="outcome-page-title" hidden>
       <div class="outcomes-wrap section-shell">
-        <div class="inner-hero viksit-hero reveal"><p class="eyebrow"><span></span>Viksit Campus</p><h1 id="outcome-page-title">Digital Campus<br><em>Transformation Framework.</em></h1><p>A progressive framework by Proofile.in that transforms any college into a data-driven, nationally visible and opportunity-rich institution without adding infrastructure burden.</p></div>
+        <div class="inner-hero viksit-hero reveal">
+          <div class="viksit-intro">
+            <h1 id="outcome-page-title">Digital Campus <em>Transformation Framework.</em></h1>
+            <p>Viksit Campus helps colleges track student skills, connect students with national opportunities, and collect evidence for placement and accreditation teams.</p>
+            <div class="hero-actions">
+              <button class="button button-primary" type="button" data-viksit-jump="0">Explore the framework</button>
+              <a class="text-link" href="#campuses" data-nav="campuses">View campus membership</a>
+            </div>
+          </div>
+          <aside class="viksit-roadmap" aria-labelledby="viksit-roadmap-title">
+            <h2 id="viksit-roadmap-title">Campus roadmap</h2>
+            <ol>
+              <li><button type="button" data-viksit-jump="0"><span>01–02</span><strong>Explore</strong><small>Digital identity and events</small></button></li>
+              <li><button type="button" data-viksit-jump="1"><span>03–04</span><strong>Discover</strong><small>Skills and passion communities</small></button></li>
+              <li><button type="button" data-viksit-jump="2"><span>05–07</span><strong>Career</strong><small>Learning, certification and hiring</small></button></li>
+            </ol>
+          </aside>
+        </div>
 
         <div class="viksit-stats reveal" aria-label="Proofile Viksit Campus scale">
           <div><strong>20+</strong><span>Colleges onboarded</span></div>
@@ -240,21 +249,26 @@
         </div>
 
         <section class="viksit-capabilities reveal" aria-labelledby="viksit-capabilities-title">
-          <div class="viksit-capabilities-heading"><p class="eyebrow"><span></span>What colleges unlock</p><h2 id="viksit-capabilities-title">Four systems working as one.</h2></div>
+          <div class="viksit-capabilities-heading"><h2 id="viksit-capabilities-title">Four systems for campus teams.</h2><p>Connect campus activity, student readiness, learning, and placement evidence in one workflow.</p></div>
           <div class="viksit-capability-grid">
-            <article><span>01</span><h3>Explore and join events around you</h3><p>National events, competitions and community activities brought directly to your campus.</p></article>
-            <article><span>02</span><h3>Skill Matrix and PAR Analytics</h3><p>Real-time skill data across the institution, showing exactly where students stand.</p></article>
-            <article><span>03</span><h3>Daily industry masterclasses</h3><p>Live sessions from industry leaders, streamed to every student on your campus.</p></article>
-            <article><span>04</span><h3>Career Connect and placements</h3><p>A direct pipeline from campus to company, with less friction and clearer career pathways.</p></article>
+            <article><h3>Events and automation</h3><p>Run campus events, bring in national competitions, and follow participation from registration to certification.</p><p class="viksit-card-detail">Attendance and accreditation reporting</p></article>
+            <article><h3>Skill Matrix and PAR Analytics</h3><p>Map students’ Potential, Aspirations and Readiness. Compare skill signals across departments to plan targeted learning.</p><p class="viksit-card-detail">Student and campus-wide skill views</p></article>
+            <article><h3>Daily industry masterclasses</h3><p>Bring live SkillUP sessions into campus learning, with topics across technology, communication, finance, design, and entrepreneurship.</p><p class="viksit-card-detail">Live industry-led learning</p></article>
+            <article><h3>Career Connect and placements</h3><p>Help verified students find internships and roles. Give recruiters a way to assess skills, portfolios, and the work students have done.</p><p class="viksit-card-detail">Verified profiles and national hiring access</p></article>
           </div>
         </section>
 
-        <div class="viksit-journey-heading reveal"><p class="eyebrow"><span></span>The progressive journey</p><h2>Seven levels from discovery to career readiness.</h2><p>Move through Explore, Discover and Career as student evidence, institutional insight and opportunity grow together.</p></div>
+        <div class="viksit-journey-heading reveal" id="viksit-roadmap-detail" tabindex="-1"><h2>Seven levels from discovery to career readiness.</h2><p>Choose a stage to see what it adds for campus teams and students. Each stage builds on the previous one.</p></div>
         <div class="outcome-layout reveal">
-          <div class="outcome-list" role="list" aria-label="Viksit Campus stages">
-            <button class="is-active" type="button" data-outcome="0"><span>01–02</span>Viksit Explore</button><button type="button" data-outcome="1"><span>03–04</span>Viksit Discover</button><button type="button" data-outcome="2"><span>05–07</span>Viksit Career</button>
+          <div class="outcome-list" role="group" aria-label="Viksit Campus stages">
+            <button class="is-active" type="button" data-outcome="0" aria-pressed="true"><span>01–02</span>Viksit Explore</button><button type="button" data-outcome="1" aria-pressed="false"><span>03–04</span>Viksit Discover</button><button type="button" data-outcome="2" aria-pressed="false"><span>05–07</span>Viksit Career</button>
           </div>
-          <article class="outcome-detail" aria-live="polite"><div class="outcome-number" id="outcome-number">01–02</div><div class="outcome-copy"><span>Viksit stage</span><h2 id="outcome-title">Viksit Explore</h2><p id="outcome-description">Digital identity, passion profiling and career-interest discovery establish the readiness baseline.</p></div><div class="outcome-result"><span>For institutions</span><strong id="member-result">Department-level baseline analytics</strong></div><div class="outcome-result premium-result"><span>For students</span><strong id="premium-result">Identity and direction</strong></div></article>
+          <article class="outcome-detail" aria-live="polite">
+            <div class="outcome-copy"><span id="outcome-number">Levels 01–02</span><h3 id="outcome-title">Viksit Explore</h3><p id="outcome-description">Start with a verified digital identity for students and a shared way to run campus events.</p></div>
+            <ul class="outcome-tools" id="outcome-tools"><li>Smart Digital ID with QR</li><li>Event registration and certification</li></ul>
+            <div class="outcome-result"><span>For institutions</span><strong id="member-result">Department event channels and participation records</strong></div>
+            <div class="outcome-result premium-result"><span>For students</span><strong id="premium-result">A shareable profile and access to campus events</strong></div>
+          </article>
         </div>
 
         <section class="impact-explorer reveal" aria-labelledby="impact-title">
@@ -271,6 +285,7 @@
           </div>
         </section>
       </div>
+      <div class="public-content section-shell" data-public-content></div>
     </section>
 
     <section class="page page-advisors" data-page="advisors" aria-labelledby="advisors-title" hidden>
@@ -338,6 +353,7 @@
           <article class="reveal"><span class="advisor-number">06</span><div class="advisor-identity"><small>Mentor · IIM Bangalore NSRCEL</small><h3>Sukumar Rangachari</h3></div><p>A veteran mentor helping early stage founders sharpen their thesis, business model and path to market.</p></article>
         </div>
       </section>
+      <div class="public-content section-shell" data-public-content></div>
     </section>
 
     <section class="page page-companies" data-page="companies" aria-labelledby="company-title" hidden>
@@ -374,6 +390,7 @@
           </div>
         </section>
       </div>
+      <div class="public-content section-shell" data-public-content></div>
     </section>
 
     <section class="page page-events" data-page="events" aria-labelledby="event-title" hidden>
@@ -399,6 +416,7 @@
           </div>
         </div>
       </div>
+      <div class="public-content section-shell" data-public-content></div>
     </section>
 
     <section class="page page-login" data-page="login" aria-labelledby="login-title" hidden>
@@ -416,6 +434,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-  <script src="main.js?v=student-walkthrough-1"></script>
+  <script src="main.js?v=lekhaa-student-1"></script>
+  <script src="public-content.js?v=profile-carousel-1" defer></script>
 </body>
 </html>

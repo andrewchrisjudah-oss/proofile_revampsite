@@ -4,7 +4,9 @@ const navLinks = Array.from(document.querySelectorAll('[data-nav]'));
 const primaryNav = document.querySelector('.primary-nav');
 const navDropdown = document.querySelector('.nav-dropdown');
 const menuToggle = document.querySelector('.menu-toggle');
+const homeProfileVideo = document.getElementById('home-profile-video');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const playHomePreview = new URLSearchParams(window.location.search).get('play-video') === '1';
 const allowedPages = ['nccn', 'students', 'campuses', 'outcomes', 'companies', 'events', 'advisors', 'login'];
 const pageTitles = { nccn: 'NCCN', students: 'Students', campuses: 'College Membership', outcomes: 'Colleges', companies: 'Companies', events: 'Host Your Event', advisors: 'About Us', login: 'Login' };
 let activePage = 'nccn';
@@ -27,7 +29,7 @@ function animatePageIn(page) {
     return;
   }
   const primary = page.querySelector('.hero-copy, .inner-hero, .event-copy, .login-heading, .advisor-board-heading');
-  const supporting = page.querySelector('.network-stage, .profile-experience, .membership-grid, .outcome-layout, .company-dashboard, .floating-events, .login-options, .advisor-signal, .founder-layout, .advisor-list');
+  const supporting = page.querySelector('.home-video-stage, .profile-experience, .membership-grid, .outcome-layout, .company-dashboard, .floating-events, .login-options, .advisor-signal, .founder-layout, .advisor-list');
   const sequence = gsap.timeline({ defaults: { ease: 'power3.out' } });
   if (primary) {
     const pieces = gsap.utils.toArray(primary.children).filter((node) => !node.matches('.eyebrow'));
@@ -95,14 +97,28 @@ function animateStudentHero(page) {
     .fromTo(status, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .42 }, 1.28);
 }
 
+function syncHomeProfilePlayback() {
+  if (activePage !== 'nccn' || (reducedMotion && !playHomePreview) || document.hidden) {
+    homeProfileVideo.pause();
+    return;
+  }
+  if (homeProfileVideo.paused) homeProfileVideo.play().catch(() => {});
+}
+document.addEventListener('visibilitychange', syncHomeProfilePlayback);
+
 function showPage(name, scroll = true) {
   const nextPage = allowedPages.includes(name) ? name : activePage;
+  if (activePage === 'students' && nextPage !== 'students') {
+    stopProfileTour();
+    profileVideo.pause();
+  }
   activePage = nextPage;
   pages.forEach((page) => {
     const active = page.dataset.page === nextPage;
     page.hidden = !active;
     page.classList.toggle('is-active', active);
   });
+  syncHomeProfilePlayback();
   navLinks.forEach((link) => {
     const active = link.dataset.nav === nextPage;
     link.classList.toggle('is-active', active);
@@ -139,25 +155,6 @@ menuToggle.addEventListener('click', () => {
 });
 
 document.querySelectorAll('.reveal').forEach((node) => node.classList.add('is-visible'));
-
-const networkStories = {
-  NCCN: 'A shared national grid connecting institutions, verified talent and corporate opportunity.',
-  Students: 'Build a portable, verified career identity with projects, skills and video pitches.',
-  Campuses: 'Become active national nodes with greater visibility, collaboration and readiness insight.',
-  Industry: 'Reach an efficient cluster of verified campuses and student talent nationwide.'
-};
-const networkTitle = document.getElementById('network-title');
-const networkCopy = document.getElementById('network-copy');
-document.querySelectorAll('[data-network]').forEach((node) => {
-  node.addEventListener('click', () => {
-    document.querySelectorAll('[data-network]').forEach((peer) => peer.classList.toggle('is-active', peer === node));
-    networkTitle.textContent = node.dataset.network;
-    networkCopy.textContent = networkStories[node.dataset.network];
-    if (window.gsap && !reducedMotion) {
-      gsap.fromTo('.network-readout', { autoAlpha: .5, y: 8 }, { autoAlpha: 1, y: 0, duration: .35, ease: 'power2.out', clearProps: 'transform,opacity,visibility' });
-    }
-  });
-});
 
 const companyLoop = document.querySelector('.company-loop');
 const marqueeToggle = document.querySelector('[data-marquee-toggle]');
@@ -255,17 +252,23 @@ if (aboutReel && !reducedMotion) {
   }, 3800);
 }
 
-const profileLabels = ['Identity', 'Pitch video', 'Proof of work', 'Passions'];
-const profileExperience = document.querySelector('.profile-experience');
+const profileLabels = ['Identity', 'Proof of work', 'Pitch video', 'Passion'];
 const profileSlides = Array.from(document.querySelectorAll('.profile-slide'));
 const profileButtons = Array.from(document.querySelectorAll('[data-profile-step]'));
 const profileLabel = document.getElementById('profile-label');
 const profileCount = document.getElementById('profile-count');
 const profileVideo = document.querySelector('.video-slide video');
-const videoToggle = document.querySelector('.video-toggle');
 let profileIndex = 0;
+let profileTourActive = false;
+let profileTourTimer;
 
-function showProfileStep(index, userTriggered = false) {
+function stopProfileTour() {
+  profileTourActive = false;
+  window.clearTimeout(profileTourTimer);
+}
+
+function showProfileStep(index) {
+  window.clearTimeout(profileTourTimer);
   profileIndex = (index + profileLabels.length) % profileLabels.length;
   profileSlides.forEach((slide, slideIndex) => {
     slide.classList.toggle('is-active', slideIndex === profileIndex);
@@ -274,44 +277,54 @@ function showProfileStep(index, userTriggered = false) {
     slide.setAttribute('aria-hidden', String(slideIndex !== profileIndex));
     slide.inert = slideIndex !== profileIndex;
   });
-  profileButtons.forEach((button) => button.classList.toggle('is-active', Number(button.dataset.profileStep) === profileIndex));
+  profileButtons.forEach((button) => {
+    const selected = Number(button.dataset.profileStep) === profileIndex;
+    button.classList.toggle('is-active', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
   profileLabel.textContent = profileLabels[profileIndex];
   profileCount.textContent = `${profileIndex + 1} / ${profileLabels.length}`;
-  profileExperience.classList.remove('is-playing');
-  void profileExperience.offsetWidth;
-  if (!reducedMotion) profileExperience.classList.add('is-playing');
-  if (profileIndex === 1) profileVideo.play().catch(() => {});
-  else profileVideo.pause();
+  if (profileSlides[profileIndex].contains(profileVideo)) {
+    if (profileVideo.ended) profileVideo.currentTime = 0;
+    profileVideo.play().catch(() => {});
+    return;
+  }
+  profileVideo.pause();
+  if (profileTourActive) {
+    if (profileIndex < profileLabels.length - 1) profileTourTimer = window.setTimeout(() => showProfileStep(profileIndex + 1), 5200);
+    else stopProfileTour();
+  }
 }
 
-profileButtons.forEach((button) => button.addEventListener('click', () => showProfileStep(Number(button.dataset.profileStep), true)));
+profileButtons.forEach((button) => button.addEventListener('click', () => {
+  stopProfileTour();
+  showProfileStep(Number(button.dataset.profileStep));
+}));
 document.querySelector('.play-demo').addEventListener('click', () => {
-  showProfileStep(1, true);
+  profileTourActive = true;
+  profileVideo.currentTime = 0;
+  showProfileStep(0);
   if (!reducedMotion) animateStudentHero(document.querySelector('[data-page="students"]'));
 });
-videoToggle.addEventListener('click', () => {
-  if (profileVideo.paused) profileVideo.play().catch(() => {});
-  else profileVideo.pause();
+profileVideo.addEventListener('ended', () => {
+  if (profileTourActive && activePage === 'students') showProfileStep(profileIndex + 1);
 });
-profileVideo.addEventListener('play', () => videoToggle.querySelector('span').textContent = 'Ⅱ');
-profileVideo.addEventListener('pause', () => videoToggle.querySelector('span').textContent = '▶');
 
 showProfileStep(0);
-if (!reducedMotion) window.setInterval(() => {
-  if (activePage === 'students') showProfileStep(profileIndex + 1);
-}, 5200);
-
-
-const copyButton = document.querySelector('[data-copy-link]');
-copyButton.addEventListener('click', async () => {
-  const status = copyButton.parentElement.querySelector('small');
-  try {
-    await navigator.clipboard.writeText('https://proofile.in/andrew');
-    status.textContent = 'Link copied — ready to share';
-  } catch {
-    status.textContent = 'proofile.in/andrew';
-  }
-  window.setTimeout(() => status.textContent = '', 2400);
+const shareStatus = document.querySelector('.share-demo [aria-live]');
+let shareStatusTimer;
+document.querySelectorAll('[data-copy-link]').forEach((button) => {
+  button.addEventListener('click', async () => {
+    const previewUrl = new URL('#students', window.location.href).href;
+    try {
+      await navigator.clipboard.writeText(previewUrl);
+      shareStatus.textContent = 'Preview link copied';
+    } catch {
+      shareStatus.textContent = previewUrl;
+    }
+    window.clearTimeout(shareStatusTimer);
+    shareStatusTimer = window.setTimeout(() => { shareStatus.textContent = ''; }, 2400);
+  });
 });
 
 const aiForm = document.querySelector('.ai-form');
@@ -323,10 +336,9 @@ const aiThinking = document.querySelector('.ai-thinking');
 
 function answerFor(question) {
   const value = question.toLowerCase();
-  if (value.includes('leadership')) return 'Andrew’s strongest leadership evidence is his role as Registration & Marketing Lead for Interface ’26. It connects event ownership, communication and execution, supported by a verified achievement in his Proofile.';
-  if (value.includes('product') || value.includes('intern') || value.includes('fit')) return 'He shows promising fit for an entry-level product internship. His B.C.A. foundation, interface-focused event work, published thinking and hackathon interests suggest technical fluency, communication and initiative.';
-  if (value.includes('best') || value.includes('strength') || value.includes('skill')) return 'Andrew stands out at connecting technology with people. His profile shows technical education, event leadership and clear written communication—evidence that he can explain ideas, coordinate teams and turn plans into visible outcomes.';
-  return 'Andrew is a B.C.A. student building evidence across technology, communication and leadership. His strongest signals are verified event work, published thinking and active interest in hackathons and community-led projects.';
+  if (value.includes('leadership') || value.includes('media')) return 'Lekhaa’s profile lists her role as Media Head of Live Illusion Productions at Christ University. It also records a first-place finish in the Judach 2024 reel-making event.';
+  if (value.includes('passion') || value.includes('interest') || value.includes('hobb')) return 'Lekhaa lists her work with Parinaam Foundation, which supports rural communities. She also describes networking and meeting new people as a hobby.';
+  return 'Lekhaa is a BBA student at Christ University. Her profile highlights her work as Media Head, a reel-making award, and a blog post titled “Who are you when the world goes quiet?”';
 }
 
 function askProfile(question) {
@@ -352,21 +364,36 @@ aiForm.addEventListener('submit', (event) => {
 });
 
 const outcomes = [
-  ['01–02', 'Viksit Explore', 'Digital identity, passion profiling and career-interest discovery establish the readiness baseline.', 'Department-level baseline analytics', 'Identity and direction'],
-  ['03–04', 'Viksit Discover', 'Skill validation, assessments, masterclasses and community learning turn discovery into evidence.', 'SPARK readiness insights', 'Validated skills and peer learning'],
-  ['05–07', 'Viksit Career', 'Verified portfolios, video pitches, internships and national drives prepare talent for placement.', 'Curated talent pools', 'National placement readiness']
+  ['01–02', 'Viksit Explore', 'Start with a verified digital identity for students and a shared way to run campus events.', 'Department event channels and participation records', 'A shareable profile and access to campus events', ['Smart Digital ID with QR', 'Event registration and certification']],
+  ['03–04', 'Viksit Discover', 'Use campus-wide skill data and passion communities to help students choose where to grow.', 'Skill Matrix, PAR analytics and NAAC/NBA reporting', 'Skill insights and communities matched to interests', ['Campus and department skill views', 'National passion communities']],
+  ['05–07', 'Viksit Career', 'Build on the earlier levels with live learning, certifications, and access to nationwide roles.', 'Campus intelligence and access to the national hiring network', 'Evidence of learning and access to internships and jobs', ['Live SkillUP masterclasses', 'Certification and assessment', 'Career Connect']]
 ];
 
 function showOutcome(index) {
-  const [number, title, description, member, premium] = outcomes[index];
-  document.querySelectorAll('[data-outcome]').forEach((button) => button.classList.toggle('is-active', Number(button.dataset.outcome) === index));
-  document.getElementById('outcome-number').textContent = number;
+  const [number, title, description, member, premium, tools] = outcomes[index];
+  document.querySelectorAll('[data-outcome]').forEach((button) => {
+    const active = Number(button.dataset.outcome) === index;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  document.getElementById('outcome-number').textContent = `Levels ${number}`;
   document.getElementById('outcome-title').textContent = title;
   document.getElementById('outcome-description').textContent = description;
   document.getElementById('member-result').textContent = member;
   document.getElementById('premium-result').textContent = premium;
+  document.getElementById('outcome-tools').replaceChildren(...tools.map((tool) => {
+    const item = document.createElement('li');
+    item.textContent = tool;
+    return item;
+  }));
 }
 document.querySelectorAll('[data-outcome]').forEach((button) => button.addEventListener('click', () => showOutcome(Number(button.dataset.outcome))));
+document.querySelectorAll('[data-viksit-jump]').forEach((button) => button.addEventListener('click', () => {
+  const stage = Number(button.dataset.viksitJump);
+  showOutcome(stage);
+  document.querySelector(`[data-outcome="${stage}"]`).focus({ preventScroll: true });
+  document.getElementById('viksit-roadmap-detail').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+}));
 
 const impactStories = {
   connectivity: {

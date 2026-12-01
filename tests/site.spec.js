@@ -1,6 +1,83 @@
 const { test, expect } = require('@playwright/test');
 
 test.describe('Proofile revamp', () => {
+  test('Colleges roadmap opens the matching stage and its tools', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/#outcomes');
+
+    await page.locator('.viksit-roadmap').getByRole('button', { name: /Career/ }).click();
+    const career = page.locator('[data-outcome="2"]');
+    await expect(career).toBeFocused();
+    await expect(career).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#outcome-title')).toHaveText('Viksit Career');
+    await expect(page.locator('#outcome-tools')).toContainText('Certification and assessment');
+
+    await page.locator('[data-outcome="1"]').click();
+    await expect(career).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('#outcome-title')).toHaveText('Viksit Discover');
+    await expect(page.locator('#outcome-tools')).toContainText('National passion communities');
+  });
+
+  test('imported public content is readable on its corresponding page', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const topics = [
+      ['nccn', 'Proof of Proofile'],
+      ['students', 'Your Proofile career passport'],
+      ['outcomes', 'Digital ID & Career Framework'],
+      ['campuses', 'Tell us about your institution.'],
+      ['companies', 'Every participating organization receives ₹5,000 ProofiHIRE Talent Credits'],
+      ['advisors', 'About the Founder & CEO'],
+      ['events', 'Hosting events on Proofile']
+    ];
+
+    for (const [route, topic] of topics) {
+      await page.goto(`/#${route}`);
+      const heading = page.locator('[data-page]:not([hidden]) [data-public-content]').getByRole('heading', { name: topic, exact: true, level: 3 });
+      await expect(heading).toBeVisible();
+      const section = heading.locator('..');
+      await expect(section.locator('.public-content-copy')).toBeVisible();
+      await expect(section.locator('.public-content-copy p, .public-content-copy ul').first()).toBeVisible();
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    }
+
+    const collegesContent = page.locator('[data-page="outcomes"] [data-public-content]');
+    await expect(collegesContent).not.toContainText('Previous banner');
+    await expect(collegesContent.getByRole('heading', { name: 'Page overview and links', exact: true, includeHidden: true })).toHaveCount(0);
+    await expect(collegesContent.locator('.public-resources').getByRole('link', { name: 'ProofiHIRE', exact: true, includeHidden: true })).toHaveAttribute('href', 'https://www.proofile.in/proofihire');
+    await expect(page.locator('[data-page="events"] [data-public-content]').getByRole('link', { name: 'Host your event now' })).toHaveAttribute('href', 'https://company.proofile.in/');
+  });
+
+  test('featured profiles autoplay, wrap and open their live pages', async ({ page }) => {
+    await page.goto('/#companies');
+    const carousel = page.getByRole('region', { name: 'Featured student profiles' });
+    const viewport = carousel.locator('.profile-snapshot-viewport');
+    const current = carousel.locator('.profile-snapshot-slide.is-current');
+    const count = carousel.locator('.profile-snapshot-count');
+    await viewport.scrollIntoViewIfNeeded();
+    await expect(carousel).toHaveClass(/is-playing/);
+    await expect(count).toHaveText('Profile 1 of 4');
+    await expect.poll(() => current.locator('img').evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+    await expect(count).toHaveText('Profile 2 of 4', { timeout: 7500 });
+
+    await carousel.getByRole('button', { name: 'Pause profile slideshow' }).click();
+    await expect(carousel).not.toHaveClass(/is-playing/);
+    const previous = carousel.getByRole('button', { name: 'Previous profile' });
+    await previous.click();
+    await previous.click();
+    await expect(count).toHaveText('Profile 4 of 4');
+    await expect(current.getByRole('link')).toHaveAttribute('href', 'https://www.proofile.in/preranaitagi');
+    await expect.poll(() => current.locator('img').evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+
+    await carousel.getByRole('button', { name: 'Next profile' }).press('ArrowRight');
+    await expect(count).toHaveText('Profile 1 of 4');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await carousel.getByRole('button', { name: 'Next profile' }).click();
+    await expect(current.getByRole('link')).toHaveAttribute('href', 'https://www.proofile.in/TanishSawant');
+    await expect(carousel.getByRole('button', { name: 'Play profile slideshow' })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  });
+
   test('desktop navigation and primary interactions', async ({ page }) => {
     const consoleErrors = [];
     page.on('console', (message) => {
@@ -11,7 +88,16 @@ test.describe('Proofile revamp', () => {
     await page.goto('/');
     await expect(page.locator('.brand-image img').first()).toBeVisible();
     await expect(page.locator('#home-title')).toBeVisible();
-    await expect(page.locator('.network-stage')).toBeVisible();
+    const homeVideo = page.locator('#home-profile-video');
+    await expect(page.locator('.home-video-phone')).toHaveCount(1);
+    await expect(homeVideo).toBeVisible();
+    await expect(homeVideo).toHaveJSProperty('controls', false);
+    await expect(homeVideo).toHaveJSProperty('loop', true);
+    await expect(homeVideo).toHaveJSProperty('muted', true);
+    await expect.poll(() => homeVideo.evaluate(video => video.videoWidth)).toBe(384);
+    await expect(homeVideo).toHaveJSProperty('paused', false);
+    await homeVideo.evaluate(video => { video.currentTime = video.duration - .25; });
+    await expect.poll(() => homeVideo.evaluate(video => video.currentTime)).toBeLessThan(4);
 
     const companyLoop = page.locator('.company-loop');
     const companyTrack = page.locator('.company-track');
@@ -20,9 +106,6 @@ test.describe('Proofile revamp', () => {
     await companyLoop.scrollIntoViewIfNeeded();
     await expect(companyLoop).not.toHaveClass(/is-offscreen/);
     await expect.poll(() => companyTrack.evaluate((node) => getComputedStyle(node).animationPlayState)).toBe('running');
-
-    await page.getByRole('button', { name: /Students Develop potential/i }).click();
-    await expect(page.locator('#network-title')).toHaveText('Students');
 
     const marqueeToggle = page.locator('[data-marquee-toggle]');
     await marqueeToggle.click();
@@ -33,6 +116,7 @@ test.describe('Proofile revamp', () => {
     const aboutMenu = page.locator('.nav-dropdown');
     await aboutMenu.getByRole('link', { name: 'About Us', exact: true }).click();
     await expect(page).toHaveURL(/#advisors$/);
+    await expect(homeVideo).toHaveJSProperty('paused', true);
     await expect(page.locator('#advisors-title')).toBeVisible();
     await expect(page.locator('.advisor-list article')).toHaveCount(6);
     await expect(page.locator('[data-about-photo]')).toHaveCount(6);
@@ -104,8 +188,9 @@ test.describe('Proofile revamp', () => {
     await expect(page.locator('#student-title')).toBeVisible();
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
 
-    await page.locator('[data-profile-step="1"]').click();
+    await page.locator('[data-profile-step="2"]').click();
     await expect(page.locator('#profile-label')).toHaveText('Pitch video');
+    await expect(page.locator('.video-slide video')).toHaveJSProperty('videoHeight', 556);
 
     await menu.click();
     const aboutMenu = page.locator('.nav-dropdown');
@@ -123,8 +208,12 @@ test.describe('Proofile revamp', () => {
     await page.goto('/');
     const playState = await page.locator('.company-track').evaluate((node) => getComputedStyle(node).animationPlayState);
     expect(playState).toBe('paused');
+    await expect(page.locator('#home-profile-video')).toHaveJSProperty('paused', true);
     await page.goto('/#students');
     await expect(page.locator('.student-intro-curtain')).toBeHidden();
+    await page.goto('/?play-video=1#nccn');
+    await expect(page.locator('#home-profile-video')).toHaveJSProperty('paused', false);
+    await expect(page.locator('#home-profile-video')).toHaveJSProperty('controls', false);
     await context.close();
   });
 });
