@@ -30,6 +30,15 @@ test.describe('Proofile revamp', () => {
     await expect(marqueeToggle).toHaveAttribute('aria-pressed', 'true');
     await marqueeToggle.click();
 
+    const aboutMenu = page.locator('.nav-dropdown');
+    await aboutMenu.locator('summary').click();
+    await expect(aboutMenu).toHaveAttribute('open', '');
+    await aboutMenu.getByRole('link', { name: 'Advisors', exact: true }).click();
+    await expect(page).toHaveURL(/#advisors$/);
+    await expect(page.locator('#advisors-title')).toBeVisible();
+    await expect(page.locator('.advisor-list article')).toHaveCount(6);
+    await expect(aboutMenu).not.toHaveAttribute('open', '');
+
     const routes = [
       ['Students', 'students', '#student-title'],
       ['Colleges', 'outcomes', '#outcome-page-title'],
@@ -88,6 +97,13 @@ test.describe('Proofile revamp', () => {
 
     await page.locator('[data-profile-step="1"]').click();
     await expect(page.locator('#profile-label')).toHaveText('Pitch video');
+
+    await menu.click();
+    const aboutMenu = page.locator('.nav-dropdown');
+    await aboutMenu.locator('summary').click();
+    await aboutMenu.getByRole('link', { name: 'Advisors', exact: true }).click();
+    await expect(page.locator('#advisors-title')).toBeVisible();
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
   });
 
   test('reduced motion stops nonessential loops', async ({ browser }) => {

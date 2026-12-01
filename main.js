@@ -2,10 +2,11 @@ const pages = Array.from(document.querySelectorAll('[data-page]'));
 if (new URLSearchParams(window.location.search).has('motion-review')) document.documentElement.classList.add('motion-review');
 const navLinks = Array.from(document.querySelectorAll('[data-nav]'));
 const primaryNav = document.querySelector('.primary-nav');
+const navDropdown = document.querySelector('.nav-dropdown');
 const menuToggle = document.querySelector('.menu-toggle');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const allowedPages = ['nccn', 'students', 'campuses', 'outcomes', 'companies', 'events', 'login'];
-const pageTitles = { nccn: 'NCCN', students: 'Students', campuses: 'College Membership', outcomes: 'Colleges', companies: 'Companies', events: 'Host Your Event', login: 'Login' };
+const allowedPages = ['nccn', 'students', 'campuses', 'outcomes', 'companies', 'events', 'advisors', 'login'];
+const pageTitles = { nccn: 'NCCN', students: 'Students', campuses: 'College Membership', outcomes: 'Colleges', companies: 'Companies', events: 'Host Your Event', advisors: 'Advisors', login: 'Login' };
 let activePage = 'nccn';
 
 if (window.gsap && window.ScrollTrigger) {
@@ -15,8 +16,8 @@ if (window.gsap && window.ScrollTrigger) {
 
 function animatePageIn(page) {
   if (!window.gsap || reducedMotion || !page) return;
-  const primary = page.querySelector('.hero-copy, .inner-hero, .event-copy, .login-heading');
-  const supporting = page.querySelector('.network-stage, .profile-experience, .membership-grid, .outcome-layout, .company-dashboard, .floating-events, .login-options');
+  const primary = page.querySelector('.hero-copy, .inner-hero, .event-copy, .login-heading, .advisor-board-heading');
+  const supporting = page.querySelector('.network-stage, .profile-experience, .membership-grid, .outcome-layout, .company-dashboard, .floating-events, .login-options, .advisor-signal, .founder-layout, .advisor-list');
   const sequence = gsap.timeline({ defaults: { ease: 'power3.out' } });
   if (primary) {
     const pieces = gsap.utils.toArray(primary.children).filter((node) => !node.matches('.eyebrow'));
@@ -42,6 +43,10 @@ function showPage(name, scroll = true) {
     else link.removeAttribute('aria-current');
   });
   primaryNav.classList.remove('is-open');
+  if (navDropdown) {
+    navDropdown.classList.toggle('is-active', nextPage === 'advisors');
+    navDropdown.removeAttribute('open');
+  }
   menuToggle.setAttribute('aria-expanded', 'false');
   document.title = `${pageTitles[nextPage]} · Proofile`;
   animatePageIn(pages.find((page) => page.dataset.page === nextPage));
