@@ -3,8 +3,8 @@ const navLinks = Array.from(document.querySelectorAll('[data-nav]'));
 const primaryNav = document.querySelector('.primary-nav');
 const menuToggle = document.querySelector('.menu-toggle');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const allowedPages = ['nccn', 'students', 'campuses', 'outcomes', 'events'];
-const pageTitles = { nccn: 'NCCN', students: 'Students', campuses: 'Campuses', outcomes: 'Viksit Campus', events: 'Events' };
+const allowedPages = ['nccn', 'students', 'campuses', 'outcomes', 'companies', 'events', 'login'];
+const pageTitles = { nccn: 'NCCN', students: 'Students', campuses: 'College Membership', outcomes: 'Colleges', companies: 'Companies', events: 'Host Your Event', login: 'Login' };
 let activePage = 'nccn';
 
 function showPage(name, scroll = true) {
@@ -420,6 +420,46 @@ function showImpact(key) {
 }
 
 document.querySelectorAll('[data-impact]').forEach((button) => button.addEventListener('click', () => showImpact(button.dataset.impact)));
+
+const candidateProfiles = {
+  anaya: {
+    name: 'Anaya Mehta',
+    campus: 'Illustrative University · Bengaluru',
+    role: 'BBA · Product Strategy',
+    proof: 'Led a 12-member student product team and validated a campus-service prototype with 180 learners.',
+    tags: ['Product', 'Research', 'Leadership']
+  },
+  rohan: {
+    name: 'Rohan Kumar',
+    campus: 'Illustrative Institute · Mysuru',
+    role: 'B.Tech · Data Science',
+    proof: 'Built a Python-based waste audit that helped a student sustainability group identify its three largest waste sources.',
+    tags: ['Data', 'Python', 'Sustainability']
+  },
+  meera: {
+    name: 'Meera Shah',
+    campus: 'Illustrative College · Pune',
+    role: 'B.Com · Marketing',
+    proof: 'Grew a campus community newsletter from zero to 1,200 subscribers through interviews, partnerships and editorial planning.',
+    tags: ['Marketing', 'Community', 'Writing']
+  }
+};
+
+function showCandidate(key) {
+  const candidate = candidateProfiles[key] || candidateProfiles.anaya;
+  document.querySelectorAll('[data-candidate]').forEach((button) => button.classList.toggle('is-active', button.dataset.candidate === key));
+  document.getElementById('candidate-campus').textContent = candidate.campus;
+  document.getElementById('candidate-name').textContent = candidate.name;
+  document.getElementById('candidate-role').textContent = candidate.role;
+  document.getElementById('candidate-proof').textContent = candidate.proof;
+  document.getElementById('candidate-tags').replaceChildren(...candidate.tags.map((tag) => {
+    const chip = document.createElement('span');
+    chip.textContent = tag;
+    return chip;
+  }));
+}
+
+document.querySelectorAll('[data-candidate]').forEach((button) => button.addEventListener('click', () => showCandidate(button.dataset.candidate)));
 
 const eventFormats = {
   hackathon: { word: 'Campus', name: 'Hack the Future', copy: 'Build fast, mentor deeply and spotlight student problem-solvers.', title: 'Hack the<br>Future', date: '18–19 December · Bengaluru' },
