@@ -45,7 +45,6 @@ function showPage(name, scroll = true) {
   primaryNav.classList.remove('is-open');
   if (navDropdown) {
     navDropdown.classList.toggle('is-active', nextPage === 'advisors');
-    navDropdown.removeAttribute('open');
   }
   menuToggle.setAttribute('aria-expanded', 'false');
   document.title = `${pageTitles[nextPage]} · Proofile`;

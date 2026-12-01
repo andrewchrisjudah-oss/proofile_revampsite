@@ -31,13 +31,10 @@ test.describe('Proofile revamp', () => {
     await marqueeToggle.click();
 
     const aboutMenu = page.locator('.nav-dropdown');
-    await aboutMenu.locator('summary').click();
-    await expect(aboutMenu).toHaveAttribute('open', '');
-    await aboutMenu.getByRole('link', { name: 'Advisors', exact: true }).click();
+    await aboutMenu.getByRole('link', { name: 'About Us', exact: true }).click();
     await expect(page).toHaveURL(/#advisors$/);
     await expect(page.locator('#advisors-title')).toBeVisible();
     await expect(page.locator('.advisor-list article')).toHaveCount(6);
-    await expect(aboutMenu).not.toHaveAttribute('open', '');
 
     const routes = [
       ['Students', 'students', '#student-title'],
@@ -100,7 +97,6 @@ test.describe('Proofile revamp', () => {
 
     await menu.click();
     const aboutMenu = page.locator('.nav-dropdown');
-    await aboutMenu.locator('summary').click();
     await aboutMenu.getByRole('link', { name: 'Advisors', exact: true }).click();
     await expect(page.locator('#advisors-title')).toBeVisible();
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
