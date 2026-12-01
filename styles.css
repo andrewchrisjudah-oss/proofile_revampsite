@@ -411,6 +411,15 @@ strong, b, .network-stats, .profile-status, .runner-hud, .dashboard-stats { font
 /* Companies */
 .page-companies { padding-bottom: 6rem; background: var(--cream); color: var(--ink); }
 .company-hero>.inner-hero { max-width: 58rem; }
+.company-evidence { margin-block: 4rem 1.5rem; padding: 2rem; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 3rem; border: 1px solid rgba(23,63,59,.14); background: rgba(255,255,255,.32); }
+.company-evidence-intro>span { color: var(--forest); font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.company-evidence-intro h2 { margin-top: .75rem; max-width: 28rem; font-family: var(--serif); font-size: clamp(2rem, 3vw, 3rem); line-height: 1; font-weight: 400; }
+.company-evidence-intro p { margin-top: 1rem; max-width: 34rem; color: var(--muted); line-height: 1.7; }
+.company-evidence ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); list-style: none; }
+.company-evidence li { min-height: 8rem; padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; border-top: 1px solid rgba(23,63,59,.14); }
+.company-evidence li:nth-child(odd) { border-right: 1px solid rgba(23,63,59,.14); }
+.company-evidence li strong { font-size: 1rem; font-weight: 600; }
+.company-evidence li span { color: var(--muted); font-size: .875rem; line-height: 1.5; }
 .company-dashboard { overflow: hidden; display: grid; grid-template-columns: 14rem 1fr; border: 1px solid var(--line-light); border-radius: 1.8rem; background: var(--ink); color: var(--cream); box-shadow: 0 28px 80px rgba(23,63,59,.15); }
 .dashboard-sidebar { padding: 1.6rem; display: flex; flex-direction: column; background: var(--forest); }
 .dashboard-brand { font-family: var(--serif); font-size: 1.45rem; }
@@ -462,6 +471,8 @@ strong, b, .network-stats, .profile-status, .runner-hud, .dashboard-stats { font
 .login-options p { margin-top: 1rem; color: var(--dark-muted); line-height: 1.65; }
 .login-options article:last-child p { color: rgba(245,242,233,.7); }
 .login-options a { margin-top: auto; align-self: flex-start; }
+.login-option-actions { margin-top: auto; display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+.login-option-actions a { margin-top: 0; }
 
 /* Events */
 .page-events { background: var(--cream); color: var(--ink); }
@@ -547,7 +558,7 @@ strong, b, .network-stats, .profile-status, .runner-hud, .dashboard-stats { font
   .home-hero, .student-hero { padding-block: 4rem; }.network-stage { min-height: 540px; }.network-rings { width: 29rem; height: 29rem; }.network-students { left: 0; }.network-campuses { right: 0; }.network-industry { left: 2%; }.network-readout { right: 0; }
   .band-inner, .student-statement, .section-heading, .flow-heading, .quest-heading { grid-template-columns: 1fr; gap: 1.5rem; }.band-links { grid-column: auto; }
   .nccn-definition, .student-benefits, .impact-heading, .viksit-capabilities, .viksit-journey-heading { grid-template-columns: 1fr; }.nccn-definition { padding: 2rem; }.student-benefits { gap: 2rem; }.viksit-capabilities { gap: 2rem; }
-  .company-dashboard { grid-template-columns: 11rem 1fr; }.dashboard-workspace { grid-template-columns: 1fr; }.candidate-detail { min-height: 18rem; }.login-shell { grid-template-columns: 1fr; gap: 2.5rem; }
+  .company-evidence { grid-template-columns: 1fr; gap: 2rem; }.company-dashboard { grid-template-columns: 11rem 1fr; }.dashboard-workspace { grid-template-columns: 1fr; }.candidate-detail { min-height: 18rem; }.login-shell { grid-template-columns: 1fr; gap: 2.5rem; }
   .company-loop-heading { align-items: flex-start; flex-direction: column; }.company-loop-heading h2 { max-width: 32rem; text-align: left; }.company-card { width: 12.5rem; min-height: 8rem; }
   .quest-layout { grid-template-columns: 1fr; }.quest-profile { width: 100%; }.runner-world { height: 28rem; }
   .profile-experience { grid-template-columns: 1fr; padding-top: 1rem; }.profile-chips { grid-template-columns: 1fr 1fr; order: 2; }.profile-phone { width: min(23rem, 100%); margin-inline: auto; }.profile-chip:hover, .profile-chip.is-active { transform: translateY(-3px); }
@@ -569,7 +580,7 @@ strong, b, .network-stats, .profile-status, .runner-hud, .dashboard-stats { font
   .ai-section { padding-block: 4rem; }.ai-prompts { padding: 1.2rem; }.ai-chat { padding: 1rem; }.ai-conversation { padding-inline: 0; }.ai-form button { padding-inline: .85rem; }
   .inner-hero { padding-block: 4rem 3rem; }.membership-card { padding: 1.4rem; }.membership-card h2 { font-size: 2.1rem; }.onboarding-strip { padding: 1.4rem; }.onboarding-strip ol { grid-template-columns: 1fr; }
   .nccn-definition { padding: 1.4rem; border-radius: 1.2rem; }.definition-grid, .student-benefits ol, .impact-pair, .viksit-stats, .viksit-capability-grid { grid-template-columns: 1fr; }.student-benefits { padding-bottom: 4rem; }.impact-explorer { margin-top: 3.5rem; padding-top: 3rem; }.impact-pair article { min-height: 11rem; padding: 1.4rem; }.viksit-stats div { justify-content: space-between; border-top: 1px solid var(--line-light); }.viksit-capabilities { padding-block: 3.5rem; }.viksit-capability-grid article { min-height: 12rem; padding: 1.35rem; }
-  .company-dashboard { grid-template-columns: 1fr; border-radius: 1.2rem; }.dashboard-sidebar { display: none; }.dashboard-main { padding: 1rem; }.dashboard-top { align-items: flex-start; flex-direction: column; }.dashboard-stats { grid-template-columns: 1fr; }.candidate-list button { grid-template-columns: 2.4rem 1fr auto; }.login-options { grid-template-columns: 1fr; }.login-options article { min-height: 20rem; padding: 1.4rem; }
+  .company-evidence { margin-top: 3rem; padding: 1.5rem; }.company-evidence ul { grid-template-columns: 1fr; }.company-evidence li:nth-child(odd) { border-right: 0; }.company-dashboard { grid-template-columns: 1fr; border-radius: 1.2rem; }.dashboard-sidebar { display: none; }.dashboard-main { padding: 1rem; }.dashboard-top { align-items: flex-start; flex-direction: column; }.dashboard-stats { grid-template-columns: 1fr; }.candidate-list button { grid-template-columns: 2.4rem 1fr auto; }.login-options { grid-template-columns: 1fr; }.login-options article { min-height: 20rem; padding: 1.4rem; }
   .outcome-list { grid-template-columns: 1fr; }.outcome-detail { padding: 1.5rem; grid-template-columns: 1fr; }.outcome-number { font-size: 3.4rem; }.outcome-copy h2 { font-size: 1.9rem; }
   .event-copy h1 { font-size: 3.75rem; }.event-selection { grid-template-columns: 1fr; }.event-selection span { grid-row: auto; writing-mode: initial; transform: none; }.floating-events { grid-template-columns: 1fr 1fr; }.event-poster { min-height: 6.7rem; }.card-five { width: calc(50% - .45rem); }.flow-tabs { grid-template-columns: 1fr; }.flow-tabs button { border-right: 0; border-bottom: 1px solid var(--line-dark) !important; }.flow-tabs button:last-child { border-bottom: 0 !important; }.flow-detail { padding: 1.3rem; }.flow-copy h3 { font-size: 2.1rem; }
 }

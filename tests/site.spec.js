@@ -52,6 +52,8 @@ test.describe('Proofile revamp', () => {
 
     await page.getByRole('link', { name: 'Companies', exact: true }).first().click();
     await expect(page.getByRole('link', { name: 'Company login', exact: true })).toHaveAttribute('href', 'https://company.proofile.in/signin');
+    await expect(page.getByRole('link', { name: 'Join the 2026 talent survey', exact: true })).toHaveAttribute('href', 'https://www.proofile.in/survey/company');
+    await expect(page.locator('#company-evidence-title')).toBeVisible();
     const secondCandidate = page.locator('[data-candidate]').nth(1);
     const candidateName = await secondCandidate.locator('strong').textContent();
     await secondCandidate.click();
