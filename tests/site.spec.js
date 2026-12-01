@@ -55,6 +55,10 @@ test.describe('Proofile revamp', () => {
     await page.getByRole('link', { name: 'Students', exact: true }).first().click();
     await page.getByRole('button', { name: /Proof of work/i }).first().click();
     await expect(page.locator('#profile-label')).toHaveText('Proof of work');
+    await page.getByRole('button', { name: 'Play the walkthrough', exact: true }).click();
+    await expect(page.locator('[data-page="students"]')).toHaveClass(/student-intro-playing/);
+    await expect(page.locator('.student-intro-curtain')).toBeVisible();
+    await expect.poll(() => page.locator('[data-page="students"]').evaluate((node) => node.classList.contains('student-intro-playing')), { timeout: 3000 }).toBe(false);
 
     await page.getByRole('link', { name: 'Companies', exact: true }).first().click();
     await expect(page.getByRole('link', { name: 'Company login', exact: true })).toHaveAttribute('href', 'https://company.proofile.in/signin');
@@ -111,6 +115,8 @@ test.describe('Proofile revamp', () => {
     await page.goto('/');
     const playState = await page.locator('.company-track').evaluate((node) => getComputedStyle(node).animationPlayState);
     expect(playState).toBe('paused');
+    await page.goto('/#students');
+    await expect(page.locator('.student-intro-curtain')).toBeHidden();
     await context.close();
   });
 });

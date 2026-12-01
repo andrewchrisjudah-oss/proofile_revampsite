@@ -8,6 +8,7 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 const allowedPages = ['nccn', 'students', 'campuses', 'outcomes', 'companies', 'events', 'advisors', 'login'];
 const pageTitles = { nccn: 'NCCN', students: 'Students', campuses: 'College Membership', outcomes: 'Colleges', companies: 'Companies', events: 'Host Your Event', advisors: 'Advisors', login: 'Login' };
 let activePage = 'nccn';
+let studentIntroTimeline;
 
 if (window.gsap && window.ScrollTrigger) {
   gsap.registerPlugin(ScrollTrigger);
@@ -16,6 +17,10 @@ if (window.gsap && window.ScrollTrigger) {
 
 function animatePageIn(page) {
   if (!window.gsap || reducedMotion || !page) return;
+  if (page.dataset.page === 'students') {
+    animateStudentHero(page);
+    return;
+  }
   const primary = page.querySelector('.hero-copy, .inner-hero, .event-copy, .login-heading, .advisor-board-heading');
   const supporting = page.querySelector('.network-stage, .profile-experience, .membership-grid, .outcome-layout, .company-dashboard, .floating-events, .login-options, .advisor-signal, .founder-layout, .advisor-list');
   const sequence = gsap.timeline({ defaults: { ease: 'power3.out' } });
@@ -26,6 +31,42 @@ function animatePageIn(page) {
   if (supporting) {
     sequence.fromTo(supporting, { autoAlpha: .46, y: 10, scale: .99 }, { autoAlpha: 1, y: 0, scale: 1, duration: .64, clearProps: 'transform,opacity,visibility' }, .08);
   }
+}
+
+function animateStudentHero(page) {
+  const hero = page.querySelector('.student-hero');
+  const curtain = hero?.querySelector('.student-intro-curtain');
+  const curtainPieces = curtain ? Array.from(curtain.querySelectorAll('.student-intro-mark, i, small')) : [];
+  const copyPieces = hero ? Array.from(hero.querySelectorAll('.hero-copy > *')).filter((node) => !node.matches('.eyebrow')) : [];
+  const phone = hero?.querySelector('.profile-phone');
+  const chips = hero ? Array.from(hero.querySelectorAll('.profile-chip')) : [];
+  const phoneChrome = hero?.querySelector('.phone-bar');
+  const phoneContent = hero?.querySelector('.profile-track');
+  const status = hero?.querySelector('.profile-status');
+  if (!hero || !curtain || !phone || !chips.length) return;
+
+  if (studentIntroTimeline) studentIntroTimeline.kill();
+  gsap.set(curtain, { autoAlpha: 1, yPercent: 0 });
+  studentIntroTimeline = gsap.timeline({
+    defaults: { ease: 'power3.out' },
+    onStart: () => page.classList.add('student-intro-playing'),
+    onComplete: () => {
+      page.classList.remove('student-intro-playing');
+      gsap.set(curtain, { autoAlpha: 0, yPercent: 0 });
+      gsap.set([...copyPieces, phone, ...chips, phoneChrome, phoneContent, status], { clearProps: 'transform,opacity,visibility' });
+      studentIntroTimeline = null;
+    }
+  });
+
+  studentIntroTimeline
+    .fromTo(curtainPieces, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .42, stagger: .06 }, 0)
+    .to(curtain, { yPercent: -100, duration: .68, ease: 'power4.inOut' }, .48)
+    .fromTo(phone, { autoAlpha: 0, y: 120, scale: .86 }, { autoAlpha: 1, y: 0, scale: 1, duration: .92, ease: 'power4.out' }, .66)
+    .fromTo(phoneChrome, { autoAlpha: 0, y: -8 }, { autoAlpha: 1, y: 0, duration: .42 }, .98)
+    .fromTo(phoneContent, { autoAlpha: 0, scale: .97 }, { autoAlpha: 1, scale: 1, duration: .56 }, 1.04)
+    .fromTo(chips, { autoAlpha: 0, x: (index) => index < 2 ? -56 : 56, y: 16, scale: .96 }, { autoAlpha: 1, x: 0, y: 0, scale: 1, duration: .64, stagger: .09, clearProps: 'transform,opacity,visibility' }, .92)
+    .fromTo(copyPieces, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: .56, stagger: .05, clearProps: 'transform,opacity,visibility' }, .86)
+    .fromTo(status, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .42 }, 1.28);
 }
 
 function showPage(name, scroll = true) {
@@ -143,7 +184,10 @@ function showProfileStep(index, userTriggered = false) {
 }
 
 profileButtons.forEach((button) => button.addEventListener('click', () => showProfileStep(Number(button.dataset.profileStep), true)));
-document.querySelector('.play-demo').addEventListener('click', () => showProfileStep(1, true));
+document.querySelector('.play-demo').addEventListener('click', () => {
+  showProfileStep(1, true);
+  if (!reducedMotion) animateStudentHero(document.querySelector('[data-page="students"]'));
+});
 videoToggle.addEventListener('click', () => {
   if (profileVideo.paused) profileVideo.play().catch(() => {});
   else profileVideo.pause();
