@@ -55,25 +55,26 @@ test.describe('Proofile revamp', () => {
     const count = carousel.locator('.profile-snapshot-count');
     await viewport.scrollIntoViewIfNeeded();
     await expect(carousel).toHaveClass(/is-playing/);
-    await expect(count).toHaveText('Profile 1 of 4');
+    await expect(count).toHaveText('Profile 1 of 5');
     await expect.poll(() => current.locator('img').evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
-    await expect(count).toHaveText('Profile 2 of 4', { timeout: 7500 });
+    await expect(count).toHaveText('Profile 2 of 5', { timeout: 7500 });
+    await expect(current.getByRole('link')).toHaveAttribute('href', 'https://www.proofile.in/Sanjanaa');
 
     await carousel.getByRole('button', { name: 'Pause profile slideshow' }).click();
     await expect(carousel).not.toHaveClass(/is-playing/);
     const previous = carousel.getByRole('button', { name: 'Previous profile' });
     await previous.click();
     await previous.click();
-    await expect(count).toHaveText('Profile 4 of 4');
+    await expect(count).toHaveText('Profile 5 of 5');
     await expect(current.getByRole('link')).toHaveAttribute('href', 'https://www.proofile.in/preranaitagi');
     await expect.poll(() => current.locator('img').evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
 
     await carousel.getByRole('button', { name: 'Next profile' }).press('ArrowRight');
-    await expect(count).toHaveText('Profile 1 of 4');
+    await expect(count).toHaveText('Profile 1 of 5');
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await carousel.getByRole('button', { name: 'Next profile' }).click();
-    await expect(current.getByRole('link')).toHaveAttribute('href', 'https://www.proofile.in/TanishSawant');
+    await expect(current.getByRole('link')).toHaveAttribute('href', 'https://www.proofile.in/Sanjanaa');
     await expect(carousel.getByRole('button', { name: 'Play profile slideshow' })).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   });
@@ -119,12 +120,12 @@ test.describe('Proofile revamp', () => {
     await expect(homeVideo).toHaveJSProperty('paused', true);
     await expect(page.locator('#advisors-title')).toBeVisible();
     await expect(page.locator('.advisor-list article')).toHaveCount(6);
-    await expect(page.locator('[data-about-photo]')).toHaveCount(6);
+    await expect(page.locator('[data-about-photo]')).toHaveCount(15);
     await page.locator('[data-about-next]').click();
     await expect(page.locator('#about-reel-count')).toHaveText('02');
     await page.locator('.about-photo.is-active').click();
     await expect(page.locator('.about-photo-detail')).toBeVisible();
-    await expect(page.locator('#about-detail-title')).toHaveText('Direction');
+    await expect(page.locator('#about-detail-title')).toHaveText('Placement Partnership');
     await page.locator('[data-about-close]').click();
     await expect(page.locator('.about-photo-detail')).toBeHidden();
 
@@ -195,7 +196,9 @@ test.describe('Proofile revamp', () => {
     await menu.click();
     const aboutMenu = page.locator('.nav-dropdown');
     await aboutMenu.getByRole('link', { name: 'Advisors', exact: true }).click();
-    await expect(page.locator('#advisors-title')).toBeVisible();
+    await expect(page).toHaveURL(/#advisor-board$/);
+    await expect(page.locator('#board-title')).toBeInViewport();
+    await expect(page.locator('#advisor-board .advisor-portrait')).toHaveCount(6);
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
   });
 

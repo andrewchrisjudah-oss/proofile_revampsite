@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=profile-carousel-1">
+  <link rel="stylesheet" href="styles.css?v=citrus-reference-1">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -41,7 +41,7 @@
       <a href="#events" data-nav="events">Host Your Event</a>
       <div class="nav-dropdown">
         <a class="nav-parent" href="#advisors">About Us</a>
-        <div><a href="#advisors" data-nav="advisors">Advisors</a></div>
+        <div><a href="#advisor-board" data-nav="advisors">Advisors</a></div>
       </div>
     </nav>
 
@@ -49,6 +49,15 @@
   </header>
 
   <main id="main-content">
+    <section class="reference-campaigns section-shell" aria-label="Proofile campaigns">
+      <div class="reference-campaign-viewport">
+        <img src="assets/reference/banners/banner-1.jpeg" alt="Design your future with us, organised by Proofile.in" width="1280" height="427">
+      </div>
+      <div class="reference-campaign-controls">
+        <span class="reference-campaign-count">1 / 8</span>
+        <div><button type="button" data-campaign-play>Pause</button><button type="button" data-campaign-prev aria-label="Previous campaign">←</button><button type="button" data-campaign-next aria-label="Next campaign">→</button></div>
+      </div>
+    </section>
     <section class="page page-home is-active" data-page="nccn" aria-labelledby="home-title">
       <div class="home-hero section-shell">
         <div class="hero-copy reveal">
@@ -204,6 +213,19 @@
           </div>
         </div>
       </div>
+      <section class="reference-student-examples section-shell" aria-labelledby="reference-examples-title">
+        <h2 id="reference-examples-title">More Proofile examples</h2>
+        <div class="reference-student-grid">
+          <article>
+            <div class="reference-student-byline"><img src="assets/reference/bhoomika-face.jpg" alt="" loading="lazy"><div><h3>Bhoomika R</h3><p>REVA University</p></div></div>
+            <img class="reference-student-screen" src="assets/reference/phone-profile.webp" width="305" height="660" alt="Bhoomika R’s Proofile screenshot with her pitch and featured activities" loading="lazy">
+          </article>
+          <article>
+            <div class="reference-student-byline"><img src="assets/reference/testimonial-harshita-k.webp" alt="" loading="lazy"><div><h3>Harshita K</h3><p>Student</p></div></div>
+            <p>“Proofile.in made it incredibly easy to discover events that matched my interests.”</p>
+          </article>
+        </div>
+      </section>
       <div class="public-content section-shell" data-public-content></div>
     </section>
 
@@ -291,28 +313,37 @@
     <section class="page page-advisors" data-page="advisors" aria-labelledby="advisors-title" hidden>
       <section class="about-reel" aria-labelledby="about-reel-title">
         <div class="about-reel-heading">
-          <span>About us · A visual story</span>
-          <h2 id="about-reel-title">Different roads.<br>One direction.</h2>
-          <p>Proofile moves when people with different perspectives choose to build the same future.</p>
+          <span>About us</span>
+          <h2 id="about-reel-title">Proofile milestones</h2>
+          <p>Campus partnerships, Digital ID launches and events across the Proofile network.</p>
         </div>
         <div class="about-reel-viewport">
           <div class="about-reel-track">
-            <button class="about-photo" type="button" data-about-photo data-title="Momentum" data-copy="Progress begins when potential is given a visible path forward."><img src="./assets/about/about-01.jpg" alt="Orange sports car moving through a city street"><span><small>01</small><strong>Momentum</strong></span></button>
-            <button class="about-photo" type="button" data-about-photo data-title="Direction" data-copy="A strong network helps every learner see where effort can take them."><img src="./assets/about/about-02.jpg" alt="Dark sports car driving on an open road"><span><small>02</small><strong>Direction</strong></span></button>
-            <button class="about-photo" type="button" data-about-photo data-title="Ambition" data-copy="We build for students who are ready to make their work impossible to overlook."><img src="./assets/about/about-03.jpg" alt="Green performance car photographed from the rear"><span><small>03</small><strong>Ambition</strong></span></button>
-            <button class="about-photo" type="button" data-about-photo data-title="Craft" data-copy="Every detail should help a student tell a clearer and more credible story."><img src="./assets/about/about-04.jpg" alt="Black performance car parked beneath autumn trees"><span><small>04</small><strong>Craft</strong></span></button>
-            <button class="about-photo" type="button" data-about-photo data-title="Movement" data-copy="Careers are not static documents. They grow through action, evidence and community."><img src="./assets/about/about-05.jpg" alt="Sports car driving through a city at night"><span><small>05</small><strong>Movement</strong></span></button>
-            <button class="about-photo" type="button" data-about-photo data-title="Focus" data-copy="One permanent identity brings skills, passions and proof into a single view."><img src="./assets/about/about-06.jpg" alt="Red performance car inside a concrete garage"><span><small>06</small><strong>Focus</strong></span></button>
+            <button class="about-photo" type="button" data-about-photo data-title="MOU Signing" data-copy="Dayananda Sagar College of Engineering"><img src="assets/reference/milestone-01.webp" alt="" loading="lazy" decoding="async"><span><small>01</small><strong>MOU Signing</strong></span></button>
+            <button class="about-photo" type="button" data-about-photo data-title="Placement Partnership" data-copy="KLE Society's S. Nijalingappa College, Bengaluru"><img src="assets/reference/milestone-02.webp" alt="" loading="lazy" decoding="async"><span><small>02</small><strong>Placement Partnership</strong></span></button>
+            <button class="about-photo" type="button" data-about-photo data-title="MOU Signed" data-copy="Maharaja Institute of Technology, Mysuru"><img src="assets/reference/milestone-03.webp" alt="" loading="lazy" decoding="async"><span><small>03</small><strong>MOU Signed</strong></span></button>
+            <button class="about-photo" type="button" data-about-photo data-title="Educators Training" data-copy="Conducted at AIMS"><img src="assets/reference/milestone-04.webp" alt="" loading="lazy" decoding="async"><span><small>04</small><strong>Educators Training</strong></span></button>
+            <button class="about-photo" type="button" data-about-photo data-title="MOU Signed" data-copy="Bharatiya Engineering Science and Technology University"><img src="assets/reference/milestone-05.webp" alt="" loading="lazy" decoding="async"><span><small>05</small><strong>MOU Signed</strong></span></button>
+            <button class="about-photo" type="button" data-about-photo data-title="Digital ID Mission Completed" data-copy="Auditorium session, March 2025"><img src="assets/reference/milestone-06.webp" alt="" loading="lazy" decoding="async"><span><small>06</small><strong>Digital ID Mission Completed</strong></span></button>
+            <button class="about-photo" type="button" data-about-photo data-title="Digital ID Mission Executed" data-copy="St. Philomena's College, Mysuru"><img src="assets/reference/milestone-07.webp" alt="" loading="lazy" decoding="async"><span><small>07</small><strong>Digital ID Mission Executed</strong></span></button>
+            <button class="about-photo" type="button" data-about-photo data-title="Digital ID Mission Completed" data-copy="Faculty &amp; student rollout, November 2024"><img src="assets/reference/milestone-08.webp" alt="" loading="lazy" decoding="async"><span><small>08</small><strong>Digital ID Mission Completed</strong></span></button>
+            <button class="about-photo" type="button" data-about-photo data-title="Digital ID Mission Executed" data-copy="Dayananda Sagar College of Arts, Science and Commerce"><img src="assets/reference/milestone-09.webp" alt="" loading="lazy" decoding="async"><span><small>09</small><strong>Digital ID Mission Executed</strong></span></button>
+            <button class="about-photo" type="button" data-about-photo data-title="Digital ID Drive" data-copy="BGS Medical College and Hospital"><img src="assets/reference/milestone-10.webp" alt="" loading="lazy" decoding="async"><span><small>10</small><strong>Digital ID Drive</strong></span></button>
+            <button class="about-photo" type="button" data-about-photo data-title="Inaugural — Ideathon" data-copy="Chanakya University"><img src="assets/reference/milestone-11.webp" alt="" loading="lazy" decoding="async"><span><small>11</small><strong>Inaugural — Ideathon</strong></span></button>
+            <button class="about-photo" type="button" data-about-photo data-title="Uniproofilers" data-copy="Vidyavardhaka College of Engineering"><img src="assets/reference/milestone-12.webp" alt="" loading="lazy" decoding="async"><span><small>12</small><strong>Uniproofilers</strong></span></button>
+            <button class="about-photo" type="button" data-about-photo data-title="Mission Digital ID — Sign-Off" data-copy="Leadership review &amp; program close-out"><img src="assets/reference/milestone-13.webp" alt="" loading="lazy" decoding="async"><span><small>13</small><strong>Mission Digital ID — Sign-Off</strong></span></button>
+            <button class="about-photo" type="button" data-about-photo data-title="Celebrating Uniqueness Campaign — Launched" data-copy="BMS College, Bengaluru"><img src="assets/reference/milestone-14.webp" alt="" loading="lazy" decoding="async"><span><small>14</small><strong>Celebrating Uniqueness Campaign — Launched</strong></span></button>
+            <button class="about-photo" type="button" data-about-photo data-title="E-Profile Abhiyaan — Launched" data-copy="TiE Bangalore · Matrix 2024 Global Summit"><img src="assets/reference/milestone-15.webp" alt="" loading="lazy" decoding="async"><span><small>15</small><strong>E-Profile Abhiyaan — Launched</strong></span></button>
           </div>
         </div>
         <div class="about-reel-controls">
           <button type="button" data-about-prev aria-label="Previous image">←</button>
-          <span><b id="about-reel-count">01</b> / 06</span>
+          <span><b id="about-reel-count">01</b> / 15</span>
           <button type="button" data-about-next aria-label="Next image">→</button>
         </div>
         <div class="about-photo-detail" aria-live="polite" hidden>
-          <figure><img id="about-detail-image" src="./assets/about/about-01.jpg" alt=""></figure>
-          <div><span>Proofile perspective</span><h3 id="about-detail-title">Momentum</h3><p id="about-detail-copy">Progress begins when potential is given a visible path forward.</p><button class="text-link" type="button" data-about-close>Back to the story</button></div>
+          <figure><img id="about-detail-image" alt=""></figure>
+          <div><span>Proofile milestone</span><h3 id="about-detail-title"></h3><p id="about-detail-copy"></p><button class="text-link" type="button" data-about-close>Back to milestones</button></div>
         </div>
       </section>
 
@@ -327,6 +358,7 @@
 
       <section class="founder-feature">
         <div class="section-shell founder-layout reveal">
+          <img class="founder-portrait" src="assets/reference/venkatesh-hd.png" alt="Venkatesh S V, Founder and CEO of Proofile" loading="lazy" decoding="async">
           <div class="founder-intro"><span>Founder and CEO</span><h2>Venkatesh S V</h2><p>Entrepreneur and national skill development leader with three decades of work across technology, education, entrepreneurship and youth development.</p><a class="text-link" href="https://www.proofile.in/advisors">View the official advisory page</a></div>
           <div class="founder-impact">
             <div><strong>30+</strong><span>Years of experience</span></div>
@@ -342,15 +374,15 @@
         </div>
       </section>
 
-      <section class="advisor-board section-shell" aria-labelledby="board-title">
+      <section class="advisor-board section-shell" id="advisor-board" aria-labelledby="board-title" tabindex="-1">
         <div class="advisor-board-heading reveal"><span>Our advisory council</span><h2 id="board-title">The people helping<br>Proofile see further.</h2><p>A council of academic, scientific, entrepreneurial and industry leaders shaping the platform’s direction.</p></div>
         <div class="advisor-list">
-          <article class="reveal"><span class="advisor-number">01</span><div class="advisor-identity"><small>Founder Director · IIIT Bangalore</small><h3>Prof. Dr. S. Sadagopan</h3></div><p>A pioneer of Indian higher education in computing and information technology, with decades of contribution to research, policy and academia.</p></article>
-          <article class="reveal"><span class="advisor-number">02</span><div class="advisor-identity"><small>Director General · Amity Directorate of Science and Innovation</small><h3>Dr. W. Selvamurthy</h3></div><p>A globally recognised life sciences leader and former DRDO scientist bringing deep research, defence innovation and academic experience.</p></article>
-          <article class="reveal"><span class="advisor-number">03</span><div class="advisor-identity"><small>Cofounder and Director · Sylvant Advisors</small><h3>Dr. Madan Padaki</h3></div><p>A serial entrepreneur and ecosystem builder who has championed mass entrepreneurship, skilling and rural enterprise across India.</p></article>
-          <article class="reveal"><span class="advisor-number">04</span><div class="advisor-identity"><small>Vice Chancellor · Adichunchanagiri University</small><h3>Dr. Sridhara</h3></div><p>An academic leader focused on research, student innovation and multidisciplinary learning across Karnataka.</p></article>
-          <article class="reveal"><span class="advisor-number">05</span><div class="advisor-identity"><small>Founder and Chairman · Pairee Group</small><h3>Chandrakanth</h3></div><p>An entrepreneur, ICF certified coach and Vice President of the Indo-American Chamber of Commerce for South India.</p></article>
-          <article class="reveal"><span class="advisor-number">06</span><div class="advisor-identity"><small>Mentor · IIM Bangalore NSRCEL</small><h3>Sukumar Rangachari</h3></div><p>A veteran mentor helping early stage founders sharpen their thesis, business model and path to market.</p></article>
+          <article class="reveal"><img class="advisor-portrait" src="assets/reference/sadagopan.webp" alt="" loading="lazy" decoding="async"><div class="advisor-identity"><small>Founder Director · IIIT Bangalore</small><h3>Prof. Dr. S. Sadagopan</h3></div><p>A pioneer of Indian higher education in computing and information technology, with decades of contribution to research, policy and academia.</p></article>
+          <article class="reveal"><img class="advisor-portrait" src="assets/reference/selvamurthy.webp" alt="" loading="lazy" decoding="async"><div class="advisor-identity"><small>Director General · Amity Directorate of Science and Innovation</small><h3>Dr. W. Selvamurthy</h3></div><p>A globally recognised life sciences leader and former DRDO scientist bringing deep research, defence innovation and academic experience.</p></article>
+          <article class="reveal"><img class="advisor-portrait" src="assets/reference/madan-padaki.webp" alt="" loading="lazy" decoding="async"><div class="advisor-identity"><small>Cofounder and Director · Sylvant Advisors</small><h3>Dr. Madan Padaki</h3></div><p>A serial entrepreneur and ecosystem builder who has championed mass entrepreneurship, skilling and rural enterprise across India.</p></article>
+          <article class="reveal"><img class="advisor-portrait" src="assets/reference/sridhara.webp" alt="" loading="lazy" decoding="async"><div class="advisor-identity"><small>Vice Chancellor · Adichunchanagiri University</small><h3>Dr. Sridhara</h3></div><p>An academic leader focused on research, student innovation and multidisciplinary learning across Karnataka.</p></article>
+          <article class="reveal"><img class="advisor-portrait" src="assets/reference/chandrakanth.webp" alt="" loading="lazy" decoding="async"><div class="advisor-identity"><small>Founder and Chairman · Pairee Group</small><h3>Chandrakanth</h3></div><p>An entrepreneur, ICF certified coach and Vice President of the Indo-American Chamber of Commerce for South India.</p></article>
+          <article class="reveal"><img class="advisor-portrait" src="assets/reference/sukumar-rangachari.webp" alt="" loading="lazy" decoding="async"><div class="advisor-identity"><small>Mentor · IIM Bangalore NSRCEL</small><h3>Sukumar Rangachari</h3></div><p>A veteran mentor helping early stage founders sharpen their thesis, business model and path to market.</p></article>
         </div>
       </section>
       <div class="public-content section-shell" data-public-content></div>
@@ -362,6 +394,13 @@
 
         <section class="company-evidence reveal" aria-labelledby="company-evidence-title">
           <div class="company-evidence-intro"><span>Karnataka Industrial Talent Demand Survey 2026</span><h2 id="company-evidence-title">Share what your workforce needs next.</h2><p>Participating organizations receive ₹5,000 in ProofiHIRE talent credits and a complimentary Karnataka talent and skill landscape report.</p></div>
+          <div class="reference-partners" aria-label="Karnataka survey partners">
+            <img src="assets/reference/partner-logos/karnataka-govt-logo.png" alt="Government of Karnataka" loading="lazy">
+            <img src="assets/reference/partner-logos/karnataka-udyog-mitra-logo.jpeg" alt="Karnataka Udyog Mitra" loading="lazy">
+            <img src="assets/reference/partner-logos/invest-karnataka-logo.png" alt="Invest Karnataka" loading="lazy">
+            <img src="assets/reference/partner-logos/kdem-logo.png" alt="Karnataka Digital Economy Mission" loading="lazy">
+            <img src="assets/reference/partner-logos/iacc-logo.jpeg" alt="Indo-American Chamber of Commerce" loading="lazy">
+          </div>
           <ul>
             <li><strong>Verified profiles</strong><span>View student digital identities and video profiles.</span></li>
             <li><strong>Early-career talent</strong><span>Access internship and fresher candidates.</span></li>
@@ -430,11 +469,11 @@
     </section>
   </main>
 
-  <footer class="site-footer"><a class="brand" href="#nccn" data-nav="nccn"><span class="brand-image"><img src="./assets/proofile-wordmark.png" alt="Proofile.in — Hiring Simplified"></span><small>/ NCCN</small></a><p>Connecting campus talent to national opportunities.</p><nav aria-label="Footer navigation"><a href="#students" data-nav="students">Students</a><a href="#outcomes" data-nav="outcomes">Colleges</a><a href="#companies" data-nav="companies">Companies</a><a href="#events" data-nav="events">Host Your Event</a><a href="#advisors" data-nav="advisors">Advisors</a><a href="#login" data-nav="login">Login</a></nav></footer>
+  <footer class="site-footer"><a class="brand" href="#nccn" data-nav="nccn"><span class="brand-image"><img src="./assets/proofile-wordmark.png" alt="Proofile.in — Hiring Simplified"></span><small>/ NCCN</small></a><p>Connecting campus talent to national opportunities.</p><nav aria-label="Footer navigation"><a href="#students" data-nav="students">Students</a><a href="#outcomes" data-nav="outcomes">Colleges</a><a href="#companies" data-nav="companies">Companies</a><a href="#events" data-nav="events">Host Your Event</a><a href="#advisor-board" data-nav="advisors">Advisors</a><a href="#login" data-nav="login">Login</a></nav></footer>
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-  <script src="main.js?v=lekhaa-student-1"></script>
-  <script src="public-content.js?v=profile-carousel-1" defer></script>
+  <script src="main.js?v=citrus-reference-1"></script>
+  <script src="public-content.js?v=citrus-reference-1" defer></script>
 </body>
 </html>

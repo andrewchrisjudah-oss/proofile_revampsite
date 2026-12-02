@@ -44,12 +44,25 @@ function splitContent(records, startsGroup) {
   return { introduction, groups };
 }
 
-function renderContentCards(records, startsGroup) {
+function referenceImage(name, alt = '', className) {
+  const image = contentElement('img', '', className);
+  image.src = `assets/reference/${name}.webp`;
+  image.alt = alt;
+  image.loading = 'lazy';
+  image.decoding = 'async';
+  return image;
+}
+
+function renderContentCards(records, startsGroup, photos = {}) {
   const { introduction, groups } = splitContent(records, startsGroup);
   const fragment = renderContentRecords(introduction);
   const grid = contentElement('div', '', 'public-card-grid');
   for (const [heading, ...copy] of groups) {
     const card = contentElement('article', '', 'public-card');
+    if (photos[heading.text]) {
+      card.classList.add('public-card-with-photo');
+      card.append(referenceImage(photos[heading.text], '', 'public-card-photo'));
+    }
     card.append(contentElement('h4', heading.text), renderContentRecords(copy));
     grid.append(card);
   }
@@ -59,6 +72,7 @@ function renderContentCards(records, startsGroup) {
 
 const profileSnapshotDetails = {
   poorvak: ['BBA · Marketing · Christ University', 'Marketing', 'Leadership', 'Writing'],
+  sanjanaa: ['Molecular Biology · Jain University', 'Biotech', 'CRISPR', 'Research'],
   tanishsawant: ['BBA · Business Strategy · Jain University', 'Strategy', 'Content', 'Growth'],
   veerasubiksha: ['Biotech student · BMSCE', 'Sustainability', 'Biotech', 'Writing'],
   preranaitagi: ['BBA (Hons) · Finance · RV University', 'Finance', 'Scholarship', 'CSR']
@@ -263,8 +277,16 @@ function renderTestimonials(records) {
   for (const [quote, author, ...credit] of groups) {
     const card = contentElement('figure', '', 'public-quote');
     const attribution = contentElement('figcaption');
-    if (author) attribution.append(contentElement('strong', author.text));
-    if (credit.length) attribution.append(contentElement('span', credit.map(record => record.text).join(' · ')));
+    if (author) {
+      const name = author.text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
+      const portrait = referenceImage(`testimonial-${name}`, '', 'public-quote-portrait');
+      portrait.addEventListener('error', () => portrait.remove(), { once: true });
+      if (name === 'rithik-ram') portrait.style.objectPosition = '72% 35%';
+      const attributionCopy = contentElement('div', '', 'public-quote-credit');
+      attributionCopy.append(contentElement('strong', author.text));
+      if (credit.length) attributionCopy.append(contentElement('span', credit.map(record => record.text).join(' · ')));
+      attribution.append(portrait, attributionCopy);
+    }
     card.append(contentElement('blockquote', quote.text), attribution);
     grid.append(card);
   }
@@ -284,6 +306,47 @@ function renderContentMetrics(records) {
   return metrics;
 }
 
+function renderPartnerNetwork(records) {
+  const logoDomains = {
+    DSCE: 'dayanandasagar.edu',
+    MIT: 'manipal.edu',
+    DSU: 'dsu.edu.in',
+    AIT: 'aitckm.in',
+    Alorica: 'alorica.com',
+    Excelsoft: 'excelsoft.com',
+    TCS: 'tcs.com',
+    LG: 'lg.com',
+    Infosys: 'infosys.com',
+    HP: 'hp.com',
+    'Tech Mahindra': 'techmahindra.com',
+    Collabera: 'collabera.com'
+  };
+  const names = records.filter(record => record.type === 'text' && record.text !== 'Live from the ledger');
+  const employerStart = names.findIndex(record => record.text === 'Alorica');
+  const network = contentElement('div', '', 'reference-network');
+  for (const [heading, partners] of [['Campus partners', names.slice(0, employerStart)], ['Employer partners', names.slice(employerStart)]]) {
+    const group = contentElement('div');
+    const list = contentElement('ul');
+    for (const { text: name } of partners) {
+      const item = contentElement('li');
+      const domain = logoDomains[name];
+      if (domain) {
+        const logo = contentElement('img');
+        logo.src = `assets/reference/network/${domain}.png`;
+        logo.alt = '';
+        logo.loading = 'lazy';
+        item.append(logo);
+      }
+      item.append(contentElement('span', name));
+      list.append(item);
+    }
+    group.append(contentElement('h4', heading), list);
+    network.append(group);
+  }
+  network.append(renderContentRecords(records.filter(record => record.type === 'paragraph')));
+  return network;
+}
+
 function renderContentTopic(title, records) {
   const section = contentElement('section', '', 'public-content-topic');
   const body = contentElement('div', '', 'public-content-copy');
@@ -291,6 +354,8 @@ function renderContentTopic(title, records) {
     body.append(renderTestimonials(records));
   } else if (title === 'The people, not the paper.') {
     body.append(renderProofileSnapshots(records));
+  } else if (title === 'Signed by campuses, chosen by corporates.') {
+    body.append(renderPartnerNetwork(records));
   } else if (title === 'Hosting events on Proofile') {
     const featureIndex = records.findIndex(record => record.text === 'LIVE');
     body.append(renderContentRecords(featureIndex < 0 ? records : records.slice(0, featureIndex)));
@@ -302,7 +367,28 @@ function renderContentTopic(title, records) {
   } else if (title === 'One platform. Four stakeholders.') {
     const audiences = ['Students', 'Colleges', 'Educators', 'Companies'];
     const content = records.filter(record => !/^(Previous|Next|0[1-4])$/.test(record.text));
-    body.append(renderContentCards(content, record => audiences.includes(record.text)));
+    body.append(renderContentCards(content, record => audiences.includes(record.text), {
+      Students: 'students', Colleges: 'campus', Educators: 'educators', Companies: 'companies'
+    }));
+  } else if (title === "India's first complete campus transformation digital ecosystem") {
+    const photos = [
+      ['students', 'Students', 'Students collaborating around a table'],
+      ['campus', 'Campus', 'University campus buildings and grounds'],
+      ['intelligence', 'Intelligence', 'People working together around a table']
+    ];
+    const photoLabels = new Set(['Engaged students on campus', 'A modern Indian college campus', 'Dashboard and analytics', ...photos.map(([, label]) => label)]);
+    body.append(renderContentRecords(records.filter(record => !photoLabels.has(record.text))));
+    const gallery = contentElement('div', '', 'public-campus-gallery');
+    for (const [file, label, alt] of photos) {
+      const figure = contentElement('figure');
+      figure.append(referenceImage(file, alt), contentElement('figcaption', label));
+      gallery.append(figure);
+    }
+    body.append(gallery);
+  } else if (title === 'Your Proofile career passport') {
+    const figure = contentElement('figure', '', 'public-passport-portrait');
+    figure.append(referenceImage('testimonial-lekhaa-balamurugan', 'Lekhaa Balamurugan'), contentElement('figcaption', 'Lekhaa Balamurugan · Christ University'));
+    body.append(figure, renderContentRecords(records));
   } else if (title === 'Start now. Grow to Viksit.') {
     body.append(renderContentCards(records, record => ['Entry', 'Professional', 'Flagship'].includes(record.text)));
   } else if (title === 'Viksit Campus.') {
