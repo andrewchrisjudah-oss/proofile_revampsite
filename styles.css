@@ -1373,15 +1373,6 @@ strong, b, .network-stats, .profile-status, .dashboard-stats { font-variant-nume
   .viksit-stats div + div { border-inline-start: 0; border-top: 1px solid var(--line-light); }
   .outcome-detail { grid-template-columns: 1fr; padding: 1.25rem; }
 }
-.reference-student-examples { padding-block: 3.5rem; }
-.reference-student-examples > h2 { font: 400 clamp(2rem, 4vw, 3rem)/1.05 var(--serif); }
-.reference-student-grid { max-width: 27rem; margin-top: 1.25rem; }
-.reference-student-grid article { padding: 1.25rem; border: 1px solid var(--line-light); border-radius: 1rem; background: var(--soft-olive); }
-.reference-student-byline { display: flex; align-items: center; gap: .75rem; margin-bottom: .85rem; }
-.reference-student-byline img { width: 3.5rem; height: 3.5rem; border-radius: 50%; object-fit: cover; object-position: center 30%; }
-.reference-student-byline h3 { font: 400 1.35rem/1.1 var(--serif); }
-.reference-student-byline p { color: var(--muted); font-size: .875rem; }
-.reference-student-screen { display: block; width: min(100%, 13rem); height: auto; margin-inline: auto; border: .35rem solid var(--ink); border-radius: 1.1rem; }
 
 .founder-layout { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 2rem; }
 .founder-portrait { display: block; width: 100%; max-width: 16rem; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 1rem; background: var(--sage); }

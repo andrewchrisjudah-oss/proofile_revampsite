@@ -23,7 +23,7 @@ test.describe('Proofile revamp', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     const topics = [
       ['nccn', 'Proof of Proofile', 'Design Your Future.'],
-      ['students', 'Another Proofile example', 'Your Proofile career passport'],
+      ['students', 'Every student deserves a dream career.', 'Another Proofile example'],
       ['outcomes', 'Viksit Campus level guide', 'Benefits at every level'],
       ['campuses', 'Register your institution.', 'Tell us about your institution.'],
       ['companies', 'Campus and employer partners', 'ProofiHIRE platform'],
