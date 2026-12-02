@@ -204,6 +204,10 @@ test.describe('Proofile revamp', () => {
     await expect(page).toHaveURL(/#advisor-board$/);
     await expect(page.locator('#board-title')).toBeInViewport();
     await expect(page.locator('#advisor-board .advisor-portrait')).toHaveCount(6);
+    const profileControls = page.locator('.advisor-controls');
+    await profileControls.getByRole('button', { name: 'Next advisor' }).click();
+    await expect(profileControls.getByRole('button', { name: 'Dr. W. Selvamurthy' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.advisor-space').getByRole('heading', { level: 3 })).toHaveText('Dr. W. Selvamurthy');
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
   });
 

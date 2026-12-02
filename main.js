@@ -191,7 +191,7 @@ function syncRoute() {
   if (hash === 'advisor-board') {
     const board = document.getElementById(hash);
     showPage('advisors', false);
-    board.focus({ preventScroll: true });
+    board.querySelector('h2').focus({ preventScroll: true });
     board.scrollIntoView({ behavior: 'instant' });
     return;
   }
@@ -363,6 +363,134 @@ if (aboutReel && !reducedMotion) {
     if (activePage !== 'advisors' || document.hidden || !aboutDetail?.hidden || aboutReel.matches(':hover') || aboutReel.matches(':focus-within')) return;
     moveAboutPhoto(aboutIndex + 1);
   }, 3800);
+}
+
+const advisorBoard = document.getElementById('advisor-board');
+const advisorSpace = advisorBoard.querySelector('[data-advisor-space]');
+const advisorProfiles = advisorSpace.querySelector('.advisor-list');
+const advisorCards = Array.from(advisorProfiles.children);
+const advisorControls = advisorBoard.querySelector('.advisor-controls');
+const advisorSelectors = advisorControls.querySelector('.advisor-selectors');
+const advisorCount = advisorControls.querySelector('.advisor-count');
+const advisorAnnouncement = advisorControls.querySelector('.advisor-announcement');
+const advisorMotion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+const advisorNames = advisorCards.map(card => card.querySelector('h3').textContent);
+let currentAdvisor = -1;
+let advisorTransition;
+
+const advisorButtons = advisorCards.map((card, index) => {
+  const button = document.createElement('button');
+  const portrait = card.querySelector('img').cloneNode(false);
+  portrait.className = 'advisor-thumbnail';
+  button.type = 'button';
+  button.setAttribute('aria-label', advisorNames[index]);
+  button.setAttribute('aria-controls', advisorProfiles.id);
+  button.title = advisorNames[index];
+  button.append(portrait);
+  button.addEventListener('click', () => showAdvisor(index, index < currentAdvisor ? -1 : 1));
+  advisorSelectors.append(button);
+  return button;
+});
+
+function showAdvisor(index, direction = 1, announce = true) {
+  const next = (index + advisorCards.length) % advisorCards.length;
+  if (next === currentAdvisor) return;
+  const previous = advisorCards[currentAdvisor];
+  if (advisorTransition) {
+    advisorTransition.revert();
+    advisorTransition = undefined;
+  }
+  currentAdvisor = next;
+  advisorCards.forEach((card, cardIndex) => {
+    const active = cardIndex === next;
+    card.classList.toggle('is-current', active);
+    card.inert = !active;
+    advisorButtons[cardIndex].setAttribute('aria-pressed', String(active));
+  });
+  advisorCount.textContent = `${next + 1} / ${advisorCards.length}`;
+  if (announce) advisorAnnouncement.textContent = `${advisorNames[next]}, ${next + 1} of ${advisorCards.length}`;
+
+  if (previous && advisorMotion.matches && window.gsap) {
+    advisorTransition = gsap.fromTo(advisorCards[next], {
+      x: 34 * direction, z: -70, rotationY: -9 * direction, opacity: .12
+    }, {
+      x: 0, z: 0, rotationY: 0, opacity: 1, duration: .62,
+      ease: 'power3.out', clearProps: 'transform,opacity'
+    });
+  }
+}
+
+advisorSpace.classList.add('is-spatial');
+advisorControls.hidden = false;
+showAdvisor(0, 1, false);
+advisorControls.querySelectorAll('[data-advisor-step]').forEach(button => {
+  const direction = Number(button.dataset.advisorStep);
+  button.addEventListener('click', () => showAdvisor(currentAdvisor + direction, direction));
+});
+advisorControls.addEventListener('keydown', event => {
+  if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+  event.preventDefault();
+  const direction = event.key === 'ArrowLeft' ? -1 : 1;
+  showAdvisor(currentAdvisor + direction, direction);
+  if (advisorSelectors.contains(event.target)) advisorButtons[currentAdvisor].focus();
+});
+
+let advisorTouch;
+advisorSpace.addEventListener('pointerdown', event => {
+  if (event.pointerType !== 'touch' || !event.isPrimary) return;
+  advisorTouch = { id: event.pointerId, x: event.clientX, y: event.clientY };
+});
+advisorSpace.addEventListener('pointerup', event => {
+  if (advisorTouch?.id !== event.pointerId) return;
+  const x = event.clientX - advisorTouch.x;
+  const y = event.clientY - advisorTouch.y;
+  advisorTouch = undefined;
+  if (Math.abs(x) < 48 || Math.abs(x) < Math.abs(y) * 1.5) return;
+  const direction = x < 0 ? 1 : -1;
+  showAdvisor(currentAdvisor + direction, direction);
+});
+advisorSpace.addEventListener('pointercancel', () => { advisorTouch = undefined; });
+
+if (window.gsap) {
+  const orbits = advisorSpace.querySelector('.advisor-orbits');
+  let orbitEntrance;
+  const advisorSceneObserver = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    advisorSceneObserver.disconnect();
+    if (advisorMotion.matches) {
+      orbitEntrance = gsap.fromTo(orbits.children, { opacity: 0, scale: .84 }, {
+        opacity: .38, scale: 1, duration: 1.05, stagger: .12,
+        ease: 'power2.out', clearProps: 'opacity,transform'
+      });
+    }
+  }, { threshold: .25 });
+  advisorSceneObserver.observe(advisorSpace);
+  const tiltX = gsap.quickTo(orbits, 'rotationX', { duration: .45, ease: 'power3.out' });
+  const tiltY = gsap.quickTo(orbits, 'rotationY', { duration: .45, ease: 'power3.out' });
+  const driftX = gsap.quickTo(advisorProfiles, 'x', { duration: .45, ease: 'power3.out' });
+  const driftY = gsap.quickTo(advisorProfiles, 'y', { duration: .45, ease: 'power3.out' });
+  advisorSpace.addEventListener('pointermove', event => {
+    if (!advisorMotion.matches || event.pointerType !== 'mouse') return;
+    const bounds = advisorSpace.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - .5;
+    const y = (event.clientY - bounds.top) / bounds.height - .5;
+    tiltX(-y * 24);
+    tiltY(x * 28);
+    driftX(x * 14);
+    driftY(y * 10);
+  });
+  const resetAdvisorDepth = () => {
+    tiltX(0);
+    tiltY(0);
+    driftX(0);
+    driftY(0);
+  };
+  advisorSpace.addEventListener('pointerleave', resetAdvisorDepth);
+  advisorMotion.addEventListener('change', () => {
+    advisorTransition?.revert();
+    orbitEntrance?.revert();
+    resetAdvisorDepth();
+  });
 }
 
 const profileLabels = ['Identity', 'Proof of work', 'Pitch video', 'Passion'];
