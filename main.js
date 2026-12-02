@@ -814,7 +814,12 @@ const flowStages = [
 
 function showStage(index) {
   const [number, title, copy, list, label, status] = flowStages[index];
-  document.querySelectorAll('[data-stage]').forEach((button) => button.classList.toggle('is-active', Number(button.dataset.stage) === index));
+  document.querySelector('.flow-detail').dataset.flowStage = index;
+  document.querySelectorAll('[data-stage]').forEach((button) => {
+    const active = Number(button.dataset.stage) === index;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
   document.getElementById('stage-number').textContent = number;
   document.getElementById('stage-title').textContent = title;
   document.getElementById('stage-copy').textContent = copy;

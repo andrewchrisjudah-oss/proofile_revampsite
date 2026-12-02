@@ -177,6 +177,8 @@ test.describe('Proofile revamp', () => {
     await expect(page.locator('#selected-event')).toHaveText('Career Connect');
     await page.locator('[data-stage="2"]').click();
     await expect(page.locator('#stage-title')).toHaveText('Make the moment effortless.');
+    await expect(page.getByRole('button', { name: 'Go live' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.preview-poster')).toHaveCSS('background-color', 'rgb(168, 79, 42)');
 
     expect(consoleErrors).toEqual([]);
   });

@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=content-cleanup-1">
+  <link rel="stylesheet" href="styles.css?v=event-flow-color-1">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -453,10 +453,31 @@
 
       <div class="event-flow" id="event-flow">
         <div class="section-shell">
-          <div class="flow-heading reveal"><p class="eyebrow light"><span></span>One flow, start to finish</p><h2>From idea to a<br><em>live national event.</em></h2><p>Move through each stage to see how hosting works.</p></div>
+          <div class="flow-heading reveal"><h2>From idea to a <em>live national event.</em></h2><p>Choose a stage to see how hosting works.</p></div>
           <div class="flow-shell reveal">
-            <div class="flow-tabs" role="group" aria-label="Event hosting stages"><button class="is-active" type="button" data-stage="0"><span>01</span>Plan</button><button type="button" data-stage="1"><span>02</span>Invite</button><button type="button" data-stage="2"><span>03</span>Go live</button><button type="button" data-stage="3"><span>04</span>Measure</button></div>
-            <div class="flow-detail" aria-live="polite"><div class="flow-copy"><span id="stage-number">01 / Plan</span><h3 id="stage-title">Shape the experience.</h3><p id="stage-copy">Choose a format, date and audience. Start with a clean event page that feels unmistakably yours.</p><ul id="stage-list"><li>Flexible event formats</li><li>Campus-branded page</li><li>Simple registration rules</li></ul></div><div class="event-preview"><div class="preview-poster"><small>NCCN × YOUR CAMPUS</small><strong id="preview-title">Hack the<br>Future</strong><span id="preview-date">18–19 December · Bengaluru</span></div><div class="preview-status"><span id="preview-label">Registration page</span><strong id="preview-status">Ready to customize</strong></div></div></div>
+            <div class="flow-tabs" role="group" aria-label="Event hosting stages">
+              <button class="is-active" type="button" data-stage="0" aria-pressed="true"><span aria-hidden="true">01</span>Plan</button>
+              <button type="button" data-stage="1" aria-pressed="false"><span aria-hidden="true">02</span>Invite</button>
+              <button type="button" data-stage="2" aria-pressed="false"><span aria-hidden="true">03</span>Go live</button>
+              <button type="button" data-stage="3" aria-pressed="false"><span aria-hidden="true">04</span>Measure</button>
+            </div>
+            <div class="flow-detail" data-flow-stage="0" aria-live="polite">
+              <div class="flow-copy">
+                <span id="stage-number">01 / Plan</span>
+                <h3 id="stage-title">Shape the experience.</h3>
+                <p id="stage-copy">Choose a format, date and audience. Start with a clean event page that feels unmistakably yours.</p>
+                <ul id="stage-list"><li>Flexible event formats</li><li>Campus-branded page</li><li>Simple registration rules</li></ul>
+              </div>
+              <div class="event-preview">
+                <div class="preview-poster">
+                  <div class="preview-art" aria-hidden="true"><i></i><i></i><i></i></div>
+                  <small>NCCN × YOUR CAMPUS</small>
+                  <strong id="preview-title">Hack the<br>Future</strong>
+                  <span id="preview-date">18–19 December · Bengaluru</span>
+                </div>
+                <div class="preview-status"><span id="preview-label">Registration page</span><strong id="preview-status">Ready to customize</strong></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -477,7 +498,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-  <script src="main.js?v=content-cleanup-1"></script>
+  <script src="main.js?v=event-flow-color-1"></script>
   <script src="public-content.js?v=content-cleanup-1" defer></script>
 </body>
 </html>
