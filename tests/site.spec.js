@@ -32,6 +32,9 @@ test.describe('Proofile revamp', () => {
 
     for (const [route, topic] of topics) {
       await page.goto(`/#${route}`);
+      const banner = page.locator('.reference-campaigns');
+      if (route === 'nccn') await expect(banner).toBeVisible();
+      else await expect(banner).toBeHidden();
       const heading = page.locator('[data-page]:not([hidden]) [data-public-content]').getByRole('heading', { name: topic, exact: true, level: 3 });
       await expect(heading).toBeVisible();
       const section = heading.locator('..');

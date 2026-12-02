@@ -113,7 +113,6 @@ function showPage(name, scroll = true) {
     profileVideo.pause();
   }
   activePage = nextPage;
-  campaignSection.hidden = !['nccn', 'outcomes', 'advisors'].includes(nextPage);
   pages.forEach((page) => {
     const active = page.dataset.page === nextPage;
     page.hidden = !active;
@@ -216,7 +215,7 @@ campaignSection.querySelector('[data-campaign-next]').addEventListener('click', 
 });
 new IntersectionObserver(([entry]) => { campaignInView = entry.isIntersecting; }).observe(campaignViewport);
 window.setInterval(() => {
-  if (campaignPlaying && campaignInView && !campaignSection.hidden && !document.hidden && !campaignSection.matches(':hover, :focus-within')) showCampaign(1);
+  if (activePage === 'nccn' && campaignPlaying && campaignInView && !document.hidden && !campaignSection.matches(':hover, :focus-within')) showCampaign(1);
 }, 4500);
 
 const companyLoop = document.querySelector('.company-loop');
