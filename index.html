@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=about-milestones-spacing-1">
+  <link rel="stylesheet" href="styles.css?v=home-campaign-top-1">
   <link rel="stylesheet" href="support-chat.css">
 </head>
 <body>
@@ -51,6 +51,28 @@
 
   <main id="main-content">
     <section class="page page-home is-active" data-page="nccn" aria-labelledby="home-title">
+      <section class="reference-campaigns section-shell" aria-label="Proofile campaigns">
+        <div class="reference-campaign-viewport" data-campaign="0">
+          <a class="reference-campaign-link" href="#students">
+            <img src="assets/reference/banners/design-your-future.webp?v=2" alt="Design your future with Proofile" width="2720" height="384">
+          </a>
+        </div>
+        <div class="reference-campaign-controls">
+          <span class="reference-campaign-count" aria-hidden="true">1 / 8</span>
+          <button type="button" data-campaign-artwork aria-label="View campaign artwork">Artwork</button>
+          <button type="button" data-campaign-play aria-label="Pause campaign banners"></button>
+          <button type="button" data-campaign-prev aria-label="Previous campaign">←</button>
+          <button type="button" data-campaign-next aria-label="Next campaign">→</button>
+        </div>
+        <dialog class="reference-campaign-artwork" aria-labelledby="campaign-artwork-title">
+          <header>
+            <h2 id="campaign-artwork-title">Campaign artwork</h2>
+            <form method="dialog"><button aria-label="Close campaign artwork" autofocus>×</button></form>
+          </header>
+          <img alt="" width="1280" height="427">
+        </dialog>
+      </section>
+
       <div class="home-hero section-shell">
         <div class="hero-copy reveal">
           <p class="eyebrow"><span></span>National Campus Career Network</p>
@@ -83,27 +105,6 @@
         <div><strong>50+</strong><span>Companies listed</span></div>
       </div>
 
-      <section class="reference-campaigns section-shell" aria-label="Proofile campaigns">
-        <div class="reference-campaign-viewport" data-campaign="0">
-          <a class="reference-campaign-link" href="#students">
-            <img src="assets/reference/banners/design-your-future.webp?v=2" alt="Design your future with Proofile" width="2720" height="384">
-          </a>
-        </div>
-        <div class="reference-campaign-controls">
-          <span class="reference-campaign-count" aria-hidden="true">1 / 8</span>
-          <button type="button" data-campaign-artwork aria-label="View campaign artwork">Artwork</button>
-          <button type="button" data-campaign-play aria-label="Pause campaign banners"></button>
-          <button type="button" data-campaign-prev aria-label="Previous campaign">←</button>
-          <button type="button" data-campaign-next aria-label="Next campaign">→</button>
-        </div>
-        <dialog class="reference-campaign-artwork" aria-labelledby="campaign-artwork-title">
-          <header>
-            <h2 id="campaign-artwork-title">Campaign artwork</h2>
-            <form method="dialog"><button aria-label="Close campaign artwork" autofocus>×</button></form>
-          </header>
-          <img alt="" width="1280" height="427">
-        </dialog>
-      </section>
       <section class="nccn-definition section-shell reveal" aria-labelledby="definition-title">
         <div class="definition-heading">
           <p class="eyebrow"><span></span>What NCCN is</p>

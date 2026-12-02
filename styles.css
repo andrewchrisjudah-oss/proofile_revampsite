@@ -2008,8 +2008,10 @@ strong, b, .network-stats, .profile-status, .dashboard-stats { font-variant-nume
 .page-home .network-stats > div { padding: 0; border: 0; }
 .page-home .network-stats strong { color: var(--terracotta); font-size: clamp(1.65rem, 3vw, 2.55rem); }
 .page-home .network-stats span { color: var(--muted); font-size: .82rem; }
-.page-home .reference-campaigns { margin-block: var(--section-space) var(--content-gap); }
-.page-home .reference-campaign-viewport { border-radius: 0; }
+.page-home .reference-campaigns { margin-block: clamp(.65rem, 1.5vw, 1.2rem) 0; }
+.page-home .reference-campaign-viewport { aspect-ratio: 85 / 12; max-height: none; border-radius: 0; }
+.page-home .reference-campaign-controls { margin-top: .25rem; }
+.page-home .home-hero { padding-block-start: clamp(1.65rem, 3.5vw, 3.5rem); }
 .page-home .nccn-definition { margin-block: var(--section-space); padding: clamp(1.5rem, 4vw, 3.15rem); }
 .page-home .company-loop-heading { margin-bottom: var(--content-gap); }
 
