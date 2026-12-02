@@ -56,7 +56,10 @@ test.describe('Proofile revamp', () => {
     await expect(levelDetails).not.toContainText('Go to level');
     await page.keyboard.press('Escape');
     await expect(firstLevel).toBeFocused();
-    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowRight');
+    const secondLevel = page.getByRole('button', { name: 'Level 2 Events Connect & Automation Platform', exact: true });
+    await expect(secondLevel).toBeFocused();
+    await page.keyboard.press('End');
     const lastLevel = page.getByRole('button', { name: 'Level 7 Career Connect Nationwide Opportunities', exact: true });
     await expect(lastLevel).toBeFocused();
     await lastLevel.press('Enter');

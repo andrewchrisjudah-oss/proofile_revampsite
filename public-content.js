@@ -391,8 +391,8 @@ function renderViksitLevels(sections) {
   if (!levels.length) return guide;
 
   const stage = contentElement('div', '', 'viksit-level-stage');
-  const ring = contentElement('div', '', 'viksit-level-ring');
-  stage.append(ring);
+  stage.setAttribute('role', 'group');
+  stage.setAttribute('aria-label', 'Viksit Campus photo cards');
 
   const controls = contentElement('div', '', 'viksit-level-controls');
   const levelIndex = contentElement('div', '', 'viksit-level-index');
@@ -419,27 +419,21 @@ function renderViksitLevels(sections) {
   const details = contentElement('div', '', 'public-level-benefits');
   panel.append(cover, details);
 
-  let position = 0;
   let active = 0;
-  const angle = 360 / levels.length;
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
   const buttons = [];
   const cards = levels.map((level, index) => {
     const card = contentElement('button', '', 'public-level');
     card.type = 'button';
     card.setAttribute('aria-haspopup', 'dialog');
-    const face = contentElement('div', '', 'viksit-level-face');
-    face.style.setProperty('--card-angle', index * angle + 'deg');
-    const back = contentElement('div', '', 'viksit-level-back');
-    back.setAttribute('aria-hidden', 'true');
     const photo = referenceImage(level.photo);
-    back.style.backgroundImage = 'url("' + photo.getAttribute('src') + '")';
     photo.draggable = false;
     const caption = contentElement('span', '', 'viksit-level-caption');
     caption.append(contentElement('span', 'Level ' + level.number), contentElement('strong', level.title));
     card.append(photo, caption);
     card.addEventListener('click', event => {
       if (dragged && event.detail !== 0) return;
-      selectLevel(index);
+      setActiveLevel(index);
       const image = referenceImage(level.photo);
       image.loading = 'eager';
       cover.querySelector('img')?.remove();
@@ -450,8 +444,8 @@ function renderViksitLevels(sections) {
       panel.showModal();
       panel.scrollTop = 0;
     });
-    face.append(back, card);
-    ring.append(face);
+    card.addEventListener('focus', () => setActiveLevel(index));
+    stage.append(card);
 
     const jump = contentElement('button', String(level.number));
     jump.type = 'button';
@@ -462,22 +456,35 @@ function renderViksitLevels(sections) {
     return card;
   });
 
-  function selectLevel(index) {
-    const count = levels.length;
-    const middle = Math.floor(count / 2);
-    position += (index - active + count + middle) % count - middle;
-    active = (position % count + count) % count;
-    ring.style.setProperty('--ring-angle', -position * angle + 'deg');
+  function setActiveLevel(index) {
+    active = index;
     cards.forEach((card, i) => {
-      const offset = (i - active + count + middle) % count - middle;
-      card.inert = Math.abs(offset) > 1;
-      card.tabIndex = offset === 0 ? 0 : -1;
-      card.classList.toggle('is-active', offset === 0);
-      if (offset === 0) buttons[i].setAttribute('aria-current', 'step');
+      card.classList.toggle('is-active', i === active);
+      if (i === active) buttons[i].setAttribute('aria-current', 'step');
       else buttons[i].removeAttribute('aria-current');
     });
-    status.textContent = 'Level ' + levels[active].number + ' of ' + count + '. ' + levels[active].title;
+    previous.disabled = active === 0;
+    next.disabled = active === cards.length - 1;
+    status.textContent = 'Level ' + levels[active].number + ' of ' + cards.length + '. ' + levels[active].title;
   }
+
+  function selectLevel(index) {
+    setActiveLevel(Math.max(0, Math.min(index, cards.length - 1)));
+    stage.scrollTo({
+      left: cards[active].offsetLeft - cards[0].offsetLeft,
+      behavior: motionPreference.matches ? 'instant' : 'smooth'
+    });
+  }
+
+  stage.addEventListener('scrollend', () => {
+    const start = stage.scrollLeft;
+    const origin = cards[0].offsetLeft;
+    const card = cards[active];
+    const left = card.offsetLeft - origin;
+    if (left + 2 >= start && left + card.offsetWidth <= start + stage.clientWidth + 2) return;
+    const firstVisible = cards.findIndex(item => item.offsetLeft - origin >= start - 2);
+    if (firstVisible >= 0) setActiveLevel(firstVisible);
+  });
 
   const previous = contentElement('button', '←');
   previous.type = 'button';
@@ -490,60 +497,40 @@ function renderViksitLevels(sections) {
   controls.append(previous, levelIndex, next);
 
   stage.addEventListener('keydown', event => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
-    selectLevel(active + (event.key === 'ArrowRight' ? 1 : -1));
+    const destinations = { ArrowLeft: active - 1, ArrowRight: active + 1, Home: 0, End: levels.length - 1 };
+    selectLevel(destinations[event.key]);
     cards[active].focus({ preventScroll: true });
   });
 
   let drag;
   let dragged = false;
-  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-
   stage.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0) return;
     dragged = false;
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, step: ring.offsetWidth * .78 };
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    drag = { id: event.pointerId, x: event.clientX, left: stage.scrollLeft };
   });
-
   stage.addEventListener('pointermove', event => {
     if (event.pointerId !== drag?.id) return;
     const dx = event.clientX - drag.x;
     if (!dragged) {
-      if (Math.abs(dx) < 8 || Math.abs(dx) <= Math.abs(event.clientY - drag.y)) return;
+      if (Math.abs(dx) < 8) return;
       dragged = true;
       stage.setPointerCapture(event.pointerId);
       stage.classList.add('is-dragging');
     }
-    if (!motionPreference.matches) {
-      const offset = Math.max(-2.25, Math.min(2.25, dx / drag.step));
-      ring.style.setProperty('--drag-angle', offset * angle + 'deg');
-    }
+    stage.scrollLeft = drag.left - dx;
   });
-
-  function finishDrag(event) {
-    if (event.pointerId !== drag?.id) return;
-    const dx = event.clientX - drag.x;
-    const step = drag.step;
-    drag = undefined;
-    stage.classList.remove('is-dragging');
-    ring.style.removeProperty('--drag-angle');
-    if (dragged && event.type === 'pointerup' && Math.abs(dx) >= 35) {
-      const steps = Math.max(1, Math.min(2, Math.round(Math.abs(dx) / step)));
-      selectLevel(active - Math.sign(dx) * steps);
-    }
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture', 'pointerleave']) {
+    stage.addEventListener(type, event => {
+      if (event.pointerId !== drag?.id || (type === 'pointerleave' && dragged)) return;
+      drag = undefined;
+      stage.classList.remove('is-dragging');
+    });
   }
 
-  stage.addEventListener('pointerup', finishDrag);
-  stage.addEventListener('pointercancel', finishDrag);
-  stage.addEventListener('lostpointercapture', event => {
-    if (event.target === stage) finishDrag(event);
-  });
-  stage.addEventListener('pointerleave', event => {
-    if (!dragged && event.pointerId === drag?.id) drag = undefined;
-  });
-
-  selectLevel(0);
+  setActiveLevel(0);
   guide.append(stage, controls, status, panel);
   return guide;
 }
