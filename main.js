@@ -5,9 +5,18 @@ const primaryNav = document.querySelector('.primary-nav');
 const navDropdown = document.querySelector('.nav-dropdown');
 const menuToggle = document.querySelector('.menu-toggle');
 const homeProfileVideo = document.getElementById('home-profile-video');
+const homePreviewToggle = document.querySelector('.home-preview-toggle');
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 let reducedMotion = motionPreference.matches;
 const playHomePreview = new URLSearchParams(window.location.search).get('play-video') === '1';
+const homePreviewStorageKey = 'proofile-home-preview';
+let homePreviewChoice;
+try {
+  homePreviewChoice = sessionStorage.getItem(homePreviewStorageKey);
+} catch {
+  // Playback is still controllable when storage is unavailable.
+}
+
 const allowedPages = ['nccn', 'students', 'campuses', 'outcomes', 'companies', 'events', 'advisors', 'login'];
 const anchorPages = new Map([['advisor-board', 'advisors'], ['company-logos', 'companies'], ['student-ai', 'students']]);
 const pageTitles = { nccn: 'NCCN', students: 'Students', campuses: 'College Membership', outcomes: 'Colleges', companies: 'Companies', events: 'Host Your Event', advisors: 'About Us', login: 'Login' };
@@ -197,13 +206,35 @@ new IntersectionObserver(([entry]) => {
   syncHomeProfilePlayback();
 }).observe(homeProfileVideo);
 
+function updateHomePreviewToggle() {
+  homePreviewToggle.textContent = homeProfileVideo.paused ? 'Play preview' : 'Pause preview';
+}
+
 function syncHomeProfilePlayback() {
-  if (activePage !== 'nccn' || !homeVideoInView || (reducedMotion && !playHomePreview) || document.hidden) {
+  const shouldPlay = homePreviewChoice === 'play' ||
+    (homePreviewChoice !== 'pause' && (!reducedMotion || playHomePreview));
+  if (activePage !== 'nccn' || !homeVideoInView || !shouldPlay || document.hidden) {
     homeProfileVideo.pause();
     return;
   }
-  if (homeProfileVideo.paused) homeProfileVideo.play().catch(() => {});
+  if (homeProfileVideo.paused) homeProfileVideo.play().catch(updateHomePreviewToggle);
 }
+
+homePreviewToggle.addEventListener('click', () => {
+  homePreviewChoice = homeProfileVideo.paused ? 'play' : 'pause';
+  try {
+    sessionStorage.setItem(homePreviewStorageKey, homePreviewChoice);
+  } catch {
+    // Keep the choice in memory for this page.
+  }
+  if (homePreviewChoice === 'play') {
+    homeProfileVideo.play().catch(updateHomePreviewToggle);
+  } else {
+    homeProfileVideo.pause();
+  }
+});
+homeProfileVideo.addEventListener('play', updateHomePreviewToggle);
+homeProfileVideo.addEventListener('pause', updateHomePreviewToggle);
 document.addEventListener('visibilitychange', syncHomeProfilePlayback);
 
 function startStudentScroll() {

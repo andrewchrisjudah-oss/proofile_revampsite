@@ -2039,6 +2039,14 @@ strong, b, .network-stats, .profile-status, .dashboard-stats { font-variant-nume
   background: color-mix(in srgb, var(--oat) 34%, var(--paper));
 }
 .home-video-stage.device-preview { place-items: center start; }
+.home-preview-toggle {
+  min-height: 44px;
+  align-self: start;
+  margin-top: .3rem;
+  padding-inline: .2rem;
+  color: var(--olive);
+  font-size: .85rem;
+}
 .device-preview .home-video-phone {
   width: min(69%, 16rem);
   box-shadow: 0 24px 46px rgba(41, 47, 33, .2);

@@ -397,6 +397,17 @@ test.describe('Proofile revamp', () => {
     await page.goto('/?play-video=1#nccn');
     await expect(page.locator('#home-profile-video')).toHaveJSProperty('paused', false);
     await expect(page.locator('#home-profile-video')).toHaveJSProperty('controls', false);
+
+    await page.goto('/#nccn');
+    const video = page.locator('#home-profile-video');
+    await expect(video).toHaveJSProperty('paused', true);
+    await page.getByRole('button', { name: 'Play preview', exact: true }).click();
+    await expect.poll(() => video.evaluate(node => node.currentTime)).toBeGreaterThan(.2);
+    await expect(video).toHaveJSProperty('loop', true);
+    await page.reload();
+    await expect(video).toHaveJSProperty('paused', false);
+    await page.getByRole('button', { name: 'Pause preview', exact: true }).click();
+    await expect(video).toHaveJSProperty('paused', true);
     await context.close();
   });
 });
