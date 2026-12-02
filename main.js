@@ -5,11 +5,15 @@ const primaryNav = document.querySelector('.primary-nav');
 const navDropdown = document.querySelector('.nav-dropdown');
 const menuToggle = document.querySelector('.menu-toggle');
 const homeProfileVideo = document.getElementById('home-profile-video');
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+let reducedMotion = motionPreference.matches;
 const playHomePreview = new URLSearchParams(window.location.search).get('play-video') === '1';
 const allowedPages = ['nccn', 'students', 'campuses', 'outcomes', 'companies', 'events', 'advisors', 'login'];
+const anchorPages = new Map([['advisor-board', 'advisors'], ['company-logos', 'companies'], ['student-ai', 'students']]);
 const pageTitles = { nccn: 'NCCN', students: 'Students', campuses: 'College Membership', outcomes: 'Colleges', companies: 'Companies', events: 'Host Your Event', advisors: 'About Us', login: 'Login' };
 let activePage = 'nccn';
+let routeInitialized = false;
+let pageIntroTimeline;
 let studentIntroTimeline;
 let aboutIntroTimeline;
 let nccnScrollMedia;
@@ -23,17 +27,17 @@ if (window.gsap && window.ScrollTrigger) {
 
 function animatePageIn(page) {
   if (!window.gsap || reducedMotion || !page) return;
-  if (page.dataset.page === 'advisors') {
-    animateAboutHero(page);
-    return;
-  }
   if (page.dataset.page === 'students') {
     animateStudentHero(page);
     return;
   }
   const primary = page.querySelector('.hero-copy, .inner-hero, .event-copy, .login-heading, .advisor-board-heading');
   const supporting = page.querySelector('.home-video-stage, .profile-experience, .membership-grid, .outcome-layout, .company-dashboard, .event-gallery, .login-options, .advisor-signal, .founder-layout, .advisor-list');
-  const sequence = gsap.timeline({ defaults: { ease: 'power3.out' } });
+  pageIntroTimeline = gsap.timeline({
+    defaults: { ease: 'power3.out' },
+    onComplete: () => { pageIntroTimeline = null; }
+  });
+  const sequence = pageIntroTimeline;
   if (primary) {
     const pieces = gsap.utils.toArray(primary.children).filter((node) => !node.matches('.eyebrow'));
     sequence.fromTo(pieces, { autoAlpha: .38, y: 12 }, { autoAlpha: 1, y: 0, duration: .56, stagger: .04, clearProps: 'transform,opacity,visibility' }, 0);
@@ -85,14 +89,12 @@ function startNccnScroll() {
   });
 }
 
-function animateAboutHero(page) {
-  const reel = page.querySelector('.about-reel');
+function animateAboutReel(reel) {
   const headingPieces = reel ? Array.from(reel.querySelectorAll('.about-reel-heading > *')) : [];
   const photos = reel ? Array.from(reel.querySelectorAll('.about-photo')) : [];
   const controls = reel?.querySelector('.about-reel-controls');
   if (!reel || !photos.length) return;
   if (aboutIntroTimeline) aboutIntroTimeline.kill();
-  requestAnimationFrame(() => moveAboutPhoto(0, false));
   aboutIntroTimeline = gsap.timeline({
     defaults: { ease: 'power3.out' },
     onComplete: () => {
@@ -189,8 +191,14 @@ function animateStudentHero(page, replay = false) {
     .from(controls, { opacity: .6, y: 8, duration: .4 }, replay ? .5 : .16);
 }
 
+let homeVideoInView = false;
+new IntersectionObserver(([entry]) => {
+  homeVideoInView = entry.isIntersecting;
+  syncHomeProfilePlayback();
+}).observe(homeProfileVideo);
+
 function syncHomeProfilePlayback() {
-  if (activePage !== 'nccn' || (reducedMotion && !playHomePreview) || document.hidden) {
+  if (activePage !== 'nccn' || !homeVideoInView || (reducedMotion && !playHomePreview) || document.hidden) {
     homeProfileVideo.pause();
     return;
   }
@@ -202,9 +210,10 @@ function startStudentScroll() {
   if (!window.gsap || !window.ScrollTrigger || studentScrollMedia) return;
   const students = document.querySelector('.page-students');
   studentScrollMedia = gsap.matchMedia(students);
-  studentScrollMedia.add('(prefers-reduced-motion: no-preference) and (min-width: 651px)', () => {
+  studentScrollMedia.add('(prefers-reduced-motion: no-preference)', () => {
     const wave = students.querySelector('.student-wave');
     const tiles = Array.from(wave.querySelectorAll('.student-wave-tile'));
+    const amplitude = wave.offsetWidth < 450 ? .55 : 1;
     const moves = tiles.map(tile => ({
       shift: gsap.quickTo(tile, 'y', { duration: .38, ease: 'power2.out' }),
       tilt: gsap.quickTo(tile, 'rotationX', { duration: .38, ease: 'power2.out' })
@@ -221,8 +230,8 @@ function startStudentScroll() {
         const velocity = gsap.utils.clamp(-1, 1, trigger.getVelocity() / 1150);
         moves.forEach(({ shift, tilt }, index) => {
           const weight = Math.sin((trigger.progress * 2 - index * .32) * Math.PI);
-          shift(velocity * weight * 22);
-          tilt(velocity * weight * 14);
+          shift(velocity * weight * 22 * amplitude);
+          tilt(velocity * weight * 14 * amplitude);
         });
         settle.restart(true);
       }
@@ -291,9 +300,19 @@ passport.querySelectorAll('[data-passport-step]').forEach(button => {
 
 function showPage(name, scroll = true) {
   const nextPage = allowedPages.includes(name) ? name : activePage;
+  pageIntroTimeline?.revert();
+  pageIntroTimeline = null;
+  if (activePage === 'advisors' && nextPage !== 'advisors') {
+    aboutIntroTimeline?.revert();
+    aboutIntroTimeline = null;
+    aboutReelHasEntered = false;
+  }
   if (activePage === 'students' && nextPage !== 'students') {
     stopProfileTour();
     profileVideo.pause();
+    studentIntroTimeline?.revert();
+    studentIntroTimeline = null;
+    document.querySelector('.page-students').classList.remove('student-intro-playing');
     studentScrollMedia?.revert();
     studentScrollMedia = undefined;
   }
@@ -324,28 +343,30 @@ function showPage(name, scroll = true) {
   }
   menuToggle.setAttribute('aria-expanded', 'false');
   document.title = `${pageTitles[nextPage]} · Proofile`;
+  if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
   animatePageIn(pages.find((page) => page.dataset.page === nextPage));
-  if (scroll) window.scrollTo({ top: 0, behavior: reducedMotion || nextPage === 'nccn' ? 'instant' : 'smooth' });
   if (nextPage === 'nccn') startNccnScroll();
   if (nextPage === 'students') startStudentScroll();
   if (nextPage === 'advisors') {
     startAdvisorScroll();
-    if (reducedMotion || !window.gsap) moveAboutPhoto(0, false);
+    moveAboutPhoto(0, false);
   }
 }
 
 function syncRoute() {
   const hash = window.location.hash.slice(1);
-  const anchorPage = hash === 'advisor-board' ? 'advisors' : hash === 'company-logos' ? 'companies' : null;
+  const isInitialRoute = !routeInitialized;
+  routeInitialized = true;
+  const anchorPage = anchorPages.get(hash);
   if (anchorPage) {
     const section = document.getElementById(hash);
-    showPage(anchorPage, false);
+    if (isInitialRoute || activePage !== anchorPage) showPage(anchorPage, false);
     section.querySelector('h2').focus({ preventScroll: true });
     section.scrollIntoView({ behavior: 'instant' });
     return;
   }
   const destination = allowedPages.includes(hash) ? hash : (!hash ? 'nccn' : activePage);
-  const shouldTransition = destination !== activePage && !reducedMotion && typeof document.startViewTransition === 'function';
+  const shouldTransition = !isInitialRoute && destination !== activePage && !reducedMotion && typeof document.startViewTransition === 'function';
   if (shouldTransition) document.startViewTransition(() => showPage(destination));
   else showPage(destination, Boolean(hash));
 }
@@ -371,7 +392,6 @@ const campaignCount = campaignSection.querySelector('.reference-campaign-count')
 const campaignPlay = campaignSection.querySelector('[data-campaign-play]');
 const campaignArtwork = campaignSection.querySelector('dialog');
 const campaignImage = campaignArtwork.querySelector('img');
-const campaignMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const campaignHover = window.matchMedia('(hover: hover)');
 const campaigns = [
   ['design-your-future.webp?v=2', 'Design your future with Proofile', '#students'],
@@ -384,7 +404,7 @@ const campaigns = [
   ['banner-8.jpeg', 'Host your next campus event', 'https://company.proofile.in/']
 ];
 let campaignIndex = 0;
-let campaignPlaying = !campaignMotion.matches;
+let campaignPlaying = !motionPreference.matches;
 let campaignInView = false;
 
 function showCampaign(offset) {
@@ -395,7 +415,7 @@ function showCampaign(offset) {
   campaignBanner.alt = title;
   campaignLink.href = destination;
   campaignCount.textContent = `${campaignIndex + 1} / ${campaigns.length}`;
-  if (!campaignMotion.matches) campaignViewport.animate([{ opacity: .5 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
+  if (!motionPreference.matches) campaignViewport.animate([{ opacity: .5 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
 }
 
 function setCampaignPlaying(playing) {
@@ -406,8 +426,8 @@ function setCampaignPlaying(playing) {
 }
 setCampaignPlaying(campaignPlaying);
 campaignPlay.addEventListener('click', () => setCampaignPlaying(!campaignPlaying));
-campaignMotion.addEventListener('change', () => {
-  if (campaignMotion.matches) {
+motionPreference.addEventListener('change', () => {
+  if (motionPreference.matches) {
     campaignViewport.getAnimations().forEach(animation => animation.cancel());
     setCampaignPlaying(false);
   }
@@ -453,17 +473,9 @@ if (companyLoop && marqueeToggle) {
     marqueeToggle.setAttribute('aria-pressed', String(paused));
     marqueeToggle.textContent = paused ? 'Resume motion' : 'Pause motion';
   });
-  if (window.ScrollTrigger && !reducedMotion) {
-    ScrollTrigger.create({
-      trigger: companyLoop,
-      start: 'top bottom',
-      end: 'bottom top',
-      onEnter: () => companyLoop.classList.remove('is-offscreen'),
-      onEnterBack: () => companyLoop.classList.remove('is-offscreen'),
-      onLeave: () => companyLoop.classList.add('is-offscreen'),
-      onLeaveBack: () => companyLoop.classList.add('is-offscreen')
-    });
-  }
+  new IntersectionObserver(([entry]) => {
+    companyLoop.classList.toggle('is-offscreen', !entry.isIntersecting);
+  }).observe(companyLoop);
 }
 
 const aboutReel = document.querySelector('.about-reel');
@@ -476,7 +488,8 @@ const aboutDetailTitle = document.getElementById('about-detail-title');
 const aboutDetailCopy = document.getElementById('about-detail-copy');
 const aboutCount = document.getElementById('about-reel-count');
 let aboutIndex = 0;
-let aboutTimer;
+let aboutReelInView = false;
+let aboutReelHasEntered = false;
 
 function moveAboutPhoto(index, animate = true) {
   if (!aboutViewport || !aboutTrack || !aboutPhotos.length) return;
@@ -534,12 +547,18 @@ window.addEventListener('resize', () => {
   if (activePage === 'advisors') moveAboutPhoto(aboutIndex, false);
 });
 
-if (aboutReel && !reducedMotion) {
-  aboutTimer = window.setInterval(() => {
-    if (activePage !== 'advisors' || document.hidden || !aboutDetail?.hidden || aboutReel.matches(':hover') || aboutReel.matches(':focus-within')) return;
-    moveAboutPhoto(aboutIndex + 1);
-  }, 3800);
-}
+new IntersectionObserver(([entry]) => {
+  aboutReelInView = entry.intersectionRatio >= .15;
+  if (aboutReelInView && !aboutReelHasEntered && !reducedMotion && activePage === 'advisors' && window.gsap) {
+    aboutReelHasEntered = true;
+    animateAboutReel(aboutReel);
+  }
+}, { threshold: .15 }).observe(aboutViewport);
+
+window.setInterval(() => {
+  if (reducedMotion || activePage !== 'advisors' || !aboutReelInView || document.hidden || !aboutDetail.hidden || aboutReel.matches(':hover, :focus-within')) return;
+  moveAboutPhoto(aboutIndex + 1);
+}, 3800);
 
 const advisorBoard = document.getElementById('advisor-board');
 const advisorSpace = advisorBoard.querySelector('[data-advisor-space]');
@@ -973,16 +992,14 @@ eventTrack.addEventListener('keydown', (event) => {
 
 const eventWords = ['Campus', 'Learning', 'Community', 'Student'];
 let eventWordIndex = 0;
-if (!reducedMotion) {
-  window.setInterval(() => {
-    if (activePage !== 'events') return;
-    eventWordIndex = (eventWordIndex + 1) % eventWords.length;
-    eventWord.textContent = eventWords[eventWordIndex];
-    eventWord.classList.remove('word-animate');
-    void eventWord.offsetWidth;
-    eventWord.classList.add('word-animate');
-  }, 3800);
-}
+window.setInterval(() => {
+  if (reducedMotion || activePage !== 'events' || document.hidden) return;
+  eventWordIndex = (eventWordIndex + 1) % eventWords.length;
+  eventWord.textContent = eventWords[eventWordIndex];
+  eventWord.classList.remove('word-animate');
+  void eventWord.offsetWidth;
+  eventWord.classList.add('word-animate');
+}, 3800);
 
 const flowStages = [
   ['01 / Plan', 'Shape the experience.', 'Choose a format, date and audience. Start with a clean event page that feels unmistakably yours.', ['Flexible event formats', 'Campus-branded page', 'Simple registration rules'], 'Registration page', 'Ready to customize'],
@@ -1013,4 +1030,18 @@ showProfileStep(0);
 showOutcome(0);
 showEventFormat(eventCards[0].dataset.event);
 showStage(0);
+motionPreference.addEventListener('change', event => {
+  reducedMotion = event.matches;
+  syncHomeProfilePlayback();
+  if (!reducedMotion) return;
+  pageIntroTimeline?.revert();
+  studentIntroTimeline?.revert();
+  aboutIntroTimeline?.revert();
+  pageIntroTimeline = null;
+  studentIntroTimeline = null;
+  aboutIntroTimeline = null;
+  document.querySelector('.page-students').classList.remove('student-intro-playing');
+  if (activePage === 'advisors') moveAboutPhoto(aboutIndex, false);
+});
+
 syncRoute();

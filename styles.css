@@ -700,8 +700,9 @@ strong, b, .network-stats, .profile-status, .dashboard-stats { font-variant-nume
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
-  .company-marquee { overflow-x: hidden; mask-image: none; }
-  .company-track { animation-play-state: paused !important; }
+  .company-marquee { overflow-x: auto; mask-image: none; }
+  .company-track { animation-name: none; animation-play-state: paused !important; will-change: auto; }
+  .company-group[aria-hidden="true"], .marquee-toggle { display: none; }
   ::view-transition-old(page-surface), ::view-transition-new(page-surface) { animation: none !important; }
 }
 
@@ -2283,4 +2284,16 @@ strong, b, .network-stats, .profile-status, .dashboard-stats { font-variant-nume
 }
 @media (max-width: 600px) {
   .page-events .floating-events { --card-step: clamp(6.25rem, 29vw, 9.5rem); }
+}
+
+#student-ai { scroll-margin-top: var(--header-height); }
+.student-audience-cue > span:last-child { display: none; }
+
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .student-audience-cue { display: inline; }
+  .student-audience-cue > span:first-child { display: none; }
+  .student-audience-cue > span:last-child { display: inline; }
+  .student-audience-viewport { overflow-x: auto; padding-bottom: .55rem; scroll-snap-type: x mandatory; }
+  .student-audience-track { display: flex; }
+  .student-audience-track article { flex: 0 0 86%; scroll-snap-align: start; }
 }

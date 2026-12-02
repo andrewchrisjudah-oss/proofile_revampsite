@@ -197,6 +197,10 @@ test.describe('Proofile revamp', () => {
     await expect(page.locator('[data-page="students"]')).toHaveClass(/student-intro-playing/);
     await expect(page.locator('.student-intro-curtain')).toBeVisible();
     await expect.poll(() => page.locator('[data-page="students"]').evaluate((node) => node.classList.contains('student-intro-playing')), { timeout: 3000 }).toBe(false);
+    await page.getByRole('link', { name: 'Build my Proofile', exact: true }).click();
+    await expect(page).toHaveURL(/#student-ai$/);
+    await expect(page.locator('#student-ai h2')).toBeFocused();
+    await expect(page.locator('#student-ai h2')).toBeInViewport();
 
     await page.getByRole('link', { name: 'Companies', exact: true }).first().click();
     await expect(page.getByRole('link', { name: 'Company login', exact: true })).toHaveAttribute('href', 'https://company.proofile.in/signin');
