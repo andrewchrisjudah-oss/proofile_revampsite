@@ -12,6 +12,7 @@ const pageTitles = { nccn: 'NCCN', students: 'Students', campuses: 'College Memb
 let activePage = 'nccn';
 let studentIntroTimeline;
 let aboutIntroTimeline;
+let nccnScrollMedia;
 
 if (window.gsap && window.ScrollTrigger) {
   gsap.registerPlugin(ScrollTrigger);
@@ -38,6 +39,51 @@ function animatePageIn(page) {
   if (supporting) {
     sequence.fromTo(supporting, { autoAlpha: .46, y: 10, scale: .99 }, { autoAlpha: 1, y: 0, scale: 1, duration: .64, clearProps: 'transform,opacity,visibility' }, .08);
   }
+}
+
+function startNccnScroll() {
+  if (!window.gsap || !window.ScrollTrigger || nccnScrollMedia) return;
+  const home = document.querySelector('.page-home');
+  const content = home.querySelector('[data-public-content]');
+  nccnScrollMedia = gsap.matchMedia(home);
+  nccnScrollMedia.add('(prefers-reduced-motion: no-preference)', context => {
+    function reveal(trigger, targets, stagger = .09) {
+      gsap.fromTo(targets, { opacity: .65, y: 26 }, {
+        opacity: 1,
+        y: 0,
+        duration: .72,
+        stagger,
+        ease: 'power3.out',
+        clearProps: 'opacity,transform',
+        scrollTrigger: { trigger, start: 'clamp(top 92%)', once: true }
+      });
+    }
+
+    const definition = home.querySelector('.nccn-definition');
+    reveal(definition, definition.querySelectorAll('.definition-heading, .definition-grid article'));
+    const partners = home.querySelector('.company-loop-heading');
+    reveal(partners, partners.children);
+    const band = home.querySelector('.band-inner');
+    reveal(band, band.querySelectorAll('h2, p:last-of-type, .band-links'));
+
+    function revealImportedTopics() {
+      for (const topic of content.querySelectorAll('.public-content-topic')) {
+        reveal(topic, topic.children);
+      }
+      ScrollTrigger.refresh(true);
+    }
+
+    if (content.childElementCount) {
+      revealImportedTopics();
+      return;
+    }
+    const observer = new MutationObserver(() => {
+      observer.disconnect();
+      context.add(revealImportedTopics);
+    });
+    observer.observe(content, { childList: true });
+    return () => observer.disconnect();
+  });
 }
 
 function animateAboutHero(page) {
@@ -113,6 +159,10 @@ function showPage(name, scroll = true) {
     profileVideo.pause();
   }
   activePage = nextPage;
+  if (nextPage !== 'nccn' && nccnScrollMedia) {
+    nccnScrollMedia.revert();
+    nccnScrollMedia = undefined;
+  }
   pages.forEach((page) => {
     const active = page.dataset.page === nextPage;
     page.hidden = !active;
@@ -132,7 +182,8 @@ function showPage(name, scroll = true) {
   menuToggle.setAttribute('aria-expanded', 'false');
   document.title = `${pageTitles[nextPage]} · Proofile`;
   animatePageIn(pages.find((page) => page.dataset.page === nextPage));
-  if (scroll) window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+  if (scroll) window.scrollTo({ top: 0, behavior: reducedMotion || nextPage === 'nccn' ? 'instant' : 'smooth' });
+  if (nextPage === 'nccn') startNccnScroll();
 }
 
 function syncRoute() {

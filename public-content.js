@@ -405,11 +405,6 @@ function renderContentTopic(title, records) {
   } else if (title === 'The numbers speak.') {
     const quoteIndex = records.findIndex(record => record.text.startsWith('“'));
     body.append(renderContentMetrics(records.slice(0, quoteIndex)), renderContentRecords(records.slice(quoteIndex)));
-  } else if (title === 'Advisory Board') {
-    const footerIndex = records.findIndex(record => record.type === 'link');
-    const profiles = footerIndex === -1 ? records : records.slice(0, footerIndex);
-    body.append(renderContentCards(profiles, record => record.type === 'heading'));
-    if (footerIndex >= 0) body.append(renderContentRecords(records.slice(footerIndex)));
   } else if (['Why become a Viksit Campus?', 'Skill Transformation at Scale.'].includes(title)) {
     body.append(renderContentCards(records, record => record.type === 'heading'));
   } else {

@@ -26,7 +26,6 @@ test.describe('Proofile revamp', () => {
       ['outcomes', 'Digital ID & Career Framework'],
       ['campuses', 'Tell us about your institution.'],
       ['companies', 'Every participating organization receives ₹5,000 ProofiHIRE Talent Credits'],
-      ['advisors', 'About the Founder & CEO'],
       ['events', 'Hosting events on Proofile']
     ];
 
@@ -122,6 +121,9 @@ test.describe('Proofile revamp', () => {
     await expect(page).toHaveURL(/#advisors$/);
     await expect(homeVideo).toHaveJSProperty('paused', true);
     await expect(page.locator('#advisors-title')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Venkatesh S V', exact: true })).toHaveCount(1);
+    await expect(page.locator('.advisor-list h3')).toHaveCount(6);
+    await expect(page.locator('.page-advisors [data-public-content]')).toHaveCount(0);
     await expect(page.locator('.advisor-list article')).toHaveCount(6);
     await expect(page.locator('[data-about-photo]')).toHaveCount(15);
     await page.locator('[data-about-next]').click();
