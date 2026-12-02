@@ -18,6 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=event-flow-color-1">
+  <link rel="stylesheet" href="support-chat.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -500,5 +501,28 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
   <script src="main.js?v=event-flow-color-1"></script>
   <script src="public-content.js?v=content-cleanup-1" defer></script>
+  <div class="support-chat" data-support-chat hidden>
+    <button class="support-launcher" type="button" aria-expanded="false" aria-controls="support-panel" aria-haspopup="dialog">
+      <span class="support-icon" aria-hidden="true"></span> Ask Proofile
+    </button>
+    <dialog class="support-panel" id="support-panel" aria-labelledby="support-title">
+      <header class="support-header">
+        <h2 id="support-title">Proofile Support</h2>
+        <button class="support-close" type="button" aria-label="Close support chat" autofocus>×</button>
+      </header>
+      <div class="support-messages" role="log" aria-label="Support conversation" aria-live="polite">
+        <div class="support-turn">
+          <p class="support-message">Hi. What can I help you with?</p>
+          <div class="support-choices" data-support-starters role="group" aria-label="Suggested questions"></div>
+        </div>
+      </div>
+      <form class="support-form">
+        <label class="sr-only" for="support-input">Your question</label>
+        <input id="support-input" type="text" placeholder="Type a question" maxlength="400" autocomplete="off" required>
+        <button type="submit">Send</button>
+      </form>
+    </dialog>
+  </div>
+  <script src="support-chat.js" defer></script>
 </body>
 </html>

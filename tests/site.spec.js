@@ -241,6 +241,65 @@ test.describe('Proofile revamp', () => {
     await expect(gallery.locator('.advisor-controls')).toBeVisible();
   });
 
+  test('support chat routes questions to the matching Proofile pages', async ({ page }) => {
+    await page.goto('/#companies');
+    const launcher = page.getByRole('button', { name: 'Ask Proofile' });
+    await launcher.click();
+    const chat = page.getByRole('dialog', { name: 'Proofile Support' });
+    const input = chat.getByRole('textbox', { name: 'Your question' });
+    const questions = [
+      ['How do I update my pitch video?', '#students'],
+      ['Where can I find an internship?', '#students'],
+      ['How do I join NCCN?', 'https://www.proofile.in/register?type=college'],
+      ['Where is the Viksit Campus dashboard?', 'https://college.proofile.in/'],
+      ['Where is the Karnataka talent survey?', 'https://www.proofile.in/survey/company'],
+      ['Can I shortlist student profiles?', '#companies'],
+      ['How do I host a hackathon?', '#events'],
+      ['Can I register for a workshop?', 'https://company.proofile.in/'],
+      ['Can I talk to a human?', 'mailto:support@proofile.in']
+    ];
+    for (const [question, destination] of questions) {
+      await input.fill(question);
+      await input.press('Enter');
+      await expect(chat.locator('.support-action').last()).toHaveAttribute('href', destination);
+    }
+    await chat.getByRole('link', { name: 'Explore Students' }).last().click();
+    await expect(page).toHaveURL(/#students$/);
+    await expect(chat).toBeHidden();
+    await expect(launcher).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('support chat clarifies and offers human help on mobile', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 680 });
+    await page.goto('/');
+    const launcher = page.getByRole('button', { name: 'Ask Proofile' });
+    await launcher.click();
+    const chat = page.getByRole('dialog', { name: 'Proofile Support' });
+    const input = chat.getByRole('textbox', { name: 'Your question' });
+    await input.fill("I can't log in");
+    await input.press('Enter');
+    await expect(chat).toContainText('Which account are you trying to access?');
+    await chat.getByRole('button', { name: 'College', exact: true }).click();
+    await expect(chat.getByRole('link', { name: 'College login' })).toHaveAttribute('href', 'https://college.proofile.in/');
+
+    await input.fill('Event registration');
+    await input.press('Enter');
+    const choices = chat.getByRole('group', { name: 'Reply options' }).last();
+    await expect(choices.getByRole('button', { name: 'Find or register for an event' })).toBeVisible();
+    await expect(choices.getByRole('button', { name: 'Host an event' })).toBeVisible();
+
+    await input.fill('something else entirely');
+    await input.press('Enter');
+    await expect(chat.getByRole('link', { name: 'Email Proofile Support' })).toBeVisible();
+    await input.fill('Was my application accepted?');
+    await input.press('Enter');
+    await expect(chat.locator('.support-message').last()).toContainText('can’t view your personal application');
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await page.keyboard.press('Escape');
+    await expect(chat).toBeHidden();
+    await expect(launcher).toBeFocused();
+  });
+
   test('reduced motion stops nonessential loops', async ({ browser }) => {
     const context = await browser.newContext({
       viewport: { width: 1440, height: 900 },
