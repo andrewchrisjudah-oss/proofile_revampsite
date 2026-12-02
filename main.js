@@ -157,40 +157,36 @@ function startAdvisorScroll() {
   });
 }
 
-function animateStudentHero(page) {
+function animateStudentHero(page, replay = false) {
   const hero = page.querySelector('.student-hero');
-  const curtain = hero?.querySelector('.student-intro-curtain');
-  const curtainPieces = curtain ? Array.from(curtain.querySelectorAll('.student-intro-mark, i, small')) : [];
-  const copyPieces = hero ? Array.from(hero.querySelectorAll('.hero-copy > *')).filter((node) => !node.matches('.eyebrow')) : [];
-  const phone = hero?.querySelector('.profile-phone');
-  const chips = hero ? Array.from(hero.querySelectorAll('.profile-chip')) : [];
-  const phoneChrome = hero?.querySelector('.phone-bar');
-  const phoneContent = hero?.querySelector('.profile-track');
-  const status = hero?.querySelector('.profile-status');
-  if (!hero || !curtain || !phone || !chips.length) return;
+  const curtain = hero.querySelector('.student-intro-curtain');
+  const copy = hero.querySelector('.hero-copy');
+  const phone = hero.querySelector('.profile-phone');
+  const overlay = hero.querySelector('.student-device-overlay');
+  const controls = hero.querySelectorAll('.profile-chips, .profile-status');
 
-  if (studentIntroTimeline) studentIntroTimeline.kill();
-  gsap.set(curtain, { autoAlpha: 1, yPercent: 0 });
+  studentIntroTimeline?.revert();
+  if (replay) page.classList.add('student-intro-playing');
   studentIntroTimeline = gsap.timeline({
     defaults: { ease: 'power3.out' },
-    onStart: () => page.classList.add('student-intro-playing'),
     onComplete: () => {
       page.classList.remove('student-intro-playing');
-      gsap.set(curtain, { autoAlpha: 0, yPercent: 0 });
-      gsap.set([...copyPieces, phone, ...chips, phoneChrome, phoneContent, status], { clearProps: 'transform,opacity,visibility' });
+      studentIntroTimeline.revert();
       studentIntroTimeline = null;
     }
   });
 
+  if (replay) {
+    studentIntroTimeline
+      .set(curtain, { autoAlpha: 1, yPercent: 0 }, 0)
+      .to(curtain, { yPercent: -12, autoAlpha: 0, duration: .48, ease: 'power2.inOut' }, .25);
+  } else {
+    studentIntroTimeline.from(copy, { opacity: .55, y: 14, duration: .45 }, 0);
+  }
   studentIntroTimeline
-    .fromTo(curtainPieces, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .42, stagger: .06 }, 0)
-    .to(curtain, { yPercent: -100, duration: .68, ease: 'power4.inOut' }, .48)
-    .fromTo(phone, { autoAlpha: 0, y: 120, scale: .86 }, { autoAlpha: 1, y: 0, scale: 1, duration: .92, ease: 'power4.out' }, .66)
-    .fromTo(phoneChrome, { autoAlpha: 0, y: -8 }, { autoAlpha: 1, y: 0, duration: .42 }, .98)
-    .fromTo(phoneContent, { autoAlpha: 0, scale: .97 }, { autoAlpha: 1, scale: 1, duration: .56 }, 1.04)
-    .fromTo(chips, { autoAlpha: 0, x: (index) => index < 2 ? -56 : 56, y: 16, scale: .96 }, { autoAlpha: 1, x: 0, y: 0, scale: 1, duration: .64, stagger: .09, clearProps: 'transform,opacity,visibility' }, .92)
-    .fromTo(copyPieces, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: .56, stagger: .05, clearProps: 'transform,opacity,visibility' }, .86)
-    .fromTo(status, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .42 }, 1.28);
+    .from(phone, { opacity: .55, y: 24, duration: .58 }, replay ? .22 : .05)
+    .from(overlay, { opacity: 0, y: 10, duration: .42 }, replay ? .5 : .22)
+    .from(controls, { opacity: .6, y: 8, duration: .4 }, replay ? .5 : .16);
 }
 
 function syncHomeProfilePlayback() {
@@ -332,16 +328,20 @@ function showPage(name, scroll = true) {
   if (scroll) window.scrollTo({ top: 0, behavior: reducedMotion || nextPage === 'nccn' ? 'instant' : 'smooth' });
   if (nextPage === 'nccn') startNccnScroll();
   if (nextPage === 'students') startStudentScroll();
-  if (nextPage === 'advisors') startAdvisorScroll();
+  if (nextPage === 'advisors') {
+    startAdvisorScroll();
+    if (reducedMotion || !window.gsap) moveAboutPhoto(0, false);
+  }
 }
 
 function syncRoute() {
   const hash = window.location.hash.slice(1);
-  if (hash === 'advisor-board') {
-    const board = document.getElementById(hash);
-    showPage('advisors', false);
-    board.querySelector('h2').focus({ preventScroll: true });
-    board.scrollIntoView({ behavior: 'instant' });
+  const anchorPage = hash === 'advisor-board' ? 'advisors' : hash === 'company-logos' ? 'companies' : null;
+  if (anchorPage) {
+    const section = document.getElementById(hash);
+    showPage(anchorPage, false);
+    section.querySelector('h2').focus({ preventScroll: true });
+    section.scrollIntoView({ behavior: 'instant' });
     return;
   }
   const destination = allowedPages.includes(hash) ? hash : (!hash ? 'nccn' : activePage);
@@ -432,6 +432,20 @@ window.setInterval(() => {
 }, 4500);
 
 const companyLoop = document.querySelector('.company-loop');
+const companyGroup = companyLoop.querySelector('.company-group');
+const featuredLogos = [...document.querySelectorAll('[data-featured-logo]')]
+  .sort((first, second) => Number(first.dataset.featuredLogo) - Number(second.dataset.featuredLogo));
+for (const company of featuredLogos) {
+  const item = document.createElement('li');
+  item.className = 'company-card';
+  const logo = company.querySelector('img').cloneNode(false);
+  logo.alt = company.querySelector('span').textContent;
+  item.append(logo);
+  companyGroup.append(item);
+}
+const repeatedGroup = companyGroup.cloneNode(true);
+repeatedGroup.setAttribute('aria-hidden', 'true');
+companyGroup.after(repeatedGroup);
 const marqueeToggle = document.querySelector('[data-marquee-toggle]');
 if (companyLoop && marqueeToggle) {
   marqueeToggle.addEventListener('click', () => {
@@ -659,6 +673,7 @@ if (window.gsap) {
 const profileLabels = ['Identity', 'Proof of work', 'Pitch video', 'Passion'];
 const profileSlides = Array.from(document.querySelectorAll('.profile-slide'));
 const profileButtons = Array.from(document.querySelectorAll('[data-profile-step]'));
+const deviceProfileLabel = document.querySelector('[data-device-profile-label]');
 const profileLabel = document.getElementById('profile-label');
 const profileCount = document.getElementById('profile-count');
 const profileVideo = document.querySelector('.video-slide video');
@@ -687,6 +702,7 @@ function showProfileStep(index) {
     button.setAttribute('aria-pressed', String(selected));
   });
   profileLabel.textContent = profileLabels[profileIndex];
+  deviceProfileLabel.textContent = profileLabels[profileIndex];
   profileCount.textContent = `${profileIndex + 1} / ${profileLabels.length}`;
   if (profileSlides[profileIndex].contains(profileVideo)) {
     if (profileVideo.ended) profileVideo.currentTime = 0;
@@ -708,7 +724,7 @@ document.querySelector('.play-demo').addEventListener('click', () => {
   profileTourActive = true;
   profileVideo.currentTime = 0;
   showProfileStep(0);
-  if (!reducedMotion) animateStudentHero(document.querySelector('[data-page="students"]'));
+  if (!reducedMotion && window.gsap) animateStudentHero(document.querySelector('[data-page="students"]'), true);
 });
 profileVideo.addEventListener('ended', () => {
   if (profileTourActive && activePage === 'students') showProfileStep(profileIndex + 1);
