@@ -1872,34 +1872,56 @@ strong, b, .network-stats, .profile-status, .dashboard-stats { font-variant-nume
 .viksit-level-stage {
   display: grid;
   place-items: center;
-  min-height: calc(var(--level-card) * 1.64);
+  min-height: calc(var(--level-card) * 1.8);
   overflow: clip;
-  perspective: 850px;
+  perspective: 900px;
+  perspective-origin: 50% 39%;
   background: var(--ink);
   border-radius: .85rem;
   touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
 }
 .viksit-level-ring {
   display: grid;
   width: var(--level-card);
   aspect-ratio: 5 / 7;
   transform-style: preserve-3d;
-  transform: translateZ(calc(-1 * var(--ring-radius))) rotateY(var(--ring-angle, 0deg));
-  transition: transform var(--duration-very-slow) var(--ease-smooth-out);
+  transform: translateY(-.8rem) translateZ(calc(-1 * var(--ring-radius))) rotateX(-13deg)
+    rotateY(calc(var(--ring-angle, 0deg) + var(--drag-angle, 0deg)));
+  transition: transform 650ms var(--ease-smooth-out);
+}
+.viksit-level-stage.is-dragging, .viksit-level-stage.is-dragging .public-level { cursor: grabbing; }
+.viksit-level-stage.is-dragging .viksit-level-ring { transition: none; }
+.viksit-level-face {
+  grid-area: 1 / 1;
+  display: grid;
+  transform-style: preserve-3d;
+  transform: rotateY(var(--card-angle)) translateZ(var(--ring-radius));
+}
+.viksit-level-back, .public-level {
+  grid-area: 1 / 1;
+  border-radius: 4rem 4rem .4rem .4rem;
+  backface-visibility: hidden;
+}
+.viksit-level-back {
+  background-color: var(--olive);
+  background-size: cover;
+  background-position: center;
+  box-shadow: inset 0 0 0 200px rgba(22, 32, 19, .48), inset 0 0 0 1px var(--sage);
+  transform: rotateY(180deg) translateZ(3px);
+  pointer-events: none;
 }
 .public-level {
-  grid-area: 1 / 1;
   position: relative;
   border: 1px solid var(--line-dark);
-  border-radius: 4rem 4rem .4rem .4rem;
   padding: 0;
   overflow: hidden;
-  backface-visibility: hidden;
   color: var(--paper);
   background: var(--olive);
   text-align: left;
   cursor: pointer;
-  transform: rotateY(var(--card-angle)) translateZ(var(--ring-radius));
+  transform: translateZ(3px);
 }
 .public-level.is-active { border-color: var(--clementine); }
 .public-level:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
