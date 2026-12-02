@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=compact-campaign-1">
+  <link rel="stylesheet" href="styles.css?v=campaign-strip-1">
   <link rel="stylesheet" href="support-chat.css">
 </head>
 <body>
@@ -53,12 +53,23 @@
     <section class="page page-home is-active" data-page="nccn" aria-labelledby="home-title">
       <section class="reference-campaigns section-shell" aria-label="Proofile campaigns">
         <div class="reference-campaign-viewport">
-          <img src="assets/reference/banners/banner-1.jpeg" alt="Design your future with us, organised by Proofile.in" width="1280" height="427">
+          <span class="reference-campaign-kicker">For students</span>
+          <a class="reference-campaign-title" href="#students"><span class="reference-campaign-label">Design your future with Proofile</span><span aria-hidden="true">↗</span></a>
         </div>
         <div class="reference-campaign-controls">
-          <span class="reference-campaign-count">1 / 8</span>
-          <div><button type="button" data-campaign-play>Pause</button><button type="button" data-campaign-prev aria-label="Previous campaign">←</button><button type="button" data-campaign-next aria-label="Next campaign">→</button></div>
+          <button type="button" data-campaign-artwork aria-label="View campaign artwork">Artwork</button>
+          <span class="reference-campaign-count" aria-hidden="true">1 / 8</span>
+          <button type="button" data-campaign-prev aria-label="Previous campaign">←</button>
+          <button type="button" data-campaign-next aria-label="Next campaign">→</button>
+          <button type="button" data-campaign-play aria-label="Pause campaign banners"></button>
         </div>
+        <dialog class="reference-campaign-artwork" aria-labelledby="campaign-artwork-title">
+          <header>
+            <h2 id="campaign-artwork-title">Campaign artwork</h2>
+            <form method="dialog"><button aria-label="Close campaign artwork" autofocus>×</button></form>
+          </header>
+          <img alt="" width="1280" height="427">
+        </dialog>
       </section>
       <div class="home-hero section-shell">
         <div class="hero-copy reveal">
@@ -499,7 +510,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-  <script src="main.js?v=event-flow-color-1"></script>
+  <script src="main.js?v=campaign-strip-1"></script>
   <script src="public-content.js?v=testimonial-loop-1" defer></script>
   <div class="support-chat" data-support-chat hidden>
     <button class="support-launcher" type="button" aria-expanded="false" aria-controls="support-panel" aria-haspopup="dialog">

@@ -270,46 +270,59 @@ document.querySelectorAll('.reveal').forEach((node) => node.classList.add('is-vi
 
 const campaignSection = document.querySelector('.reference-campaigns');
 const campaignViewport = campaignSection.querySelector('.reference-campaign-viewport');
+const campaignTitle = campaignSection.querySelector('.reference-campaign-title');
+const campaignLabel = campaignTitle.querySelector('.reference-campaign-label');
+const campaignKicker = campaignSection.querySelector('.reference-campaign-kicker');
 const campaignCount = campaignSection.querySelector('.reference-campaign-count');
 const campaignPlay = campaignSection.querySelector('[data-campaign-play]');
+const campaignArtwork = campaignSection.querySelector('dialog');
+const campaignImage = campaignArtwork.querySelector('img');
+const campaignMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const campaignHover = window.matchMedia('(hover: hover)');
 const campaigns = [
-  ['banner-1.jpeg', 'Design your future with us, organised by Proofile.in'],
-  ['banner-2.jpeg', 'ProofiHIRE launching soon, in association with Government of Karnataka', '#companies'],
-  ['banner-3-2027.jpeg', 'ProofiHIRE 2027 — support by Government and industry bodies', '#companies'],
-  ['banner-4.jpeg', 'Hire Beyond Resumes — for Companies', 'https://www.proofile.in/proofihire#companies'],
-  ['banner-5.jpeg', 'Hiring Simplified — for Companies', 'https://www.proofile.in/proofihire#companies'],
-  ['banner-6.jpeg', 'Power Better Placements — for Colleges', 'https://www.proofile.in/proofihire#colleges'],
-  ['banner-7.jpeg', 'Transform Campus Hiring — for Colleges', 'https://www.proofile.in/proofihire#colleges'],
-  ['banner-8.jpeg', 'Host your event and reach 68,000+ Gen Z students', 'https://company.proofile.in/']
+  ['banner-1.jpeg', 'For students', 'Design your future with Proofile', '#students'],
+  ['banner-2.jpeg', 'For employers', 'Explore ProofiHIRE for employers', '#companies'],
+  ['banner-3-2027.jpeg', 'ProofiHIRE 2027', 'Explore the 2027 hiring initiative', '#companies'],
+  ['banner-4.jpeg', 'For employers', 'Hire beyond the résumé', 'https://www.proofile.in/proofihire#companies'],
+  ['banner-5.jpeg', 'For employers', 'Simplify campus hiring', 'https://www.proofile.in/proofihire#companies'],
+  ['banner-6.jpeg', 'For colleges', 'Build stronger campus placements', 'https://www.proofile.in/proofihire#colleges'],
+  ['banner-7.jpeg', 'For colleges', 'Connect your campus to employers', 'https://www.proofile.in/proofihire#colleges'],
+  ['banner-8.jpeg', 'For event hosts', 'Host your next campus event', 'https://company.proofile.in/']
 ];
 let campaignIndex = 0;
-let campaignPlaying = !reducedMotion;
+let campaignPlaying = !campaignMotion.matches;
 let campaignInView = false;
 
 function showCampaign(offset) {
   campaignIndex = (campaignIndex + offset + campaigns.length) % campaigns.length;
-  const [file, label, destination] = campaigns[campaignIndex];
-  const image = new Image();
-  image.src = `assets/reference/banners/${file}`;
-  image.alt = label;
-  image.decoding = 'async';
-  const banner = destination ? document.createElement('a') : image;
-  if (destination) {
-    banner.href = destination;
-    banner.append(image);
-  }
-  campaignViewport.replaceChildren(banner);
+  const [, category, title, destination] = campaigns[campaignIndex];
+  campaignKicker.textContent = category;
+  campaignLabel.textContent = title;
+  campaignTitle.href = destination;
   campaignCount.textContent = `${campaignIndex + 1} / ${campaigns.length}`;
-  if (!reducedMotion) banner.animate([{ opacity: .45 }, { opacity: 1 }], { duration: 400, easing: 'ease-out' });
+  if (!campaignMotion.matches) campaignViewport.animate([{ opacity: .5 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
 }
 
 function setCampaignPlaying(playing) {
   campaignPlaying = playing;
-  campaignPlay.textContent = playing ? 'Pause' : 'Play';
+  campaignPlay.dataset.playing = String(playing);
   campaignPlay.setAttribute('aria-label', playing ? 'Pause campaign banners' : 'Play campaign banners');
+  campaignViewport.setAttribute('aria-live', playing ? 'off' : 'polite');
 }
 setCampaignPlaying(campaignPlaying);
 campaignPlay.addEventListener('click', () => setCampaignPlaying(!campaignPlaying));
+campaignMotion.addEventListener('change', () => {
+  if (campaignMotion.matches) {
+    campaignViewport.getAnimations().forEach(animation => animation.cancel());
+    setCampaignPlaying(false);
+  }
+});
+campaignSection.querySelector('[data-campaign-artwork]').addEventListener('click', () => {
+  const [file, , title] = campaigns[campaignIndex];
+  campaignImage.src = `assets/reference/banners/${file}`;
+  campaignImage.alt = title;
+  campaignArtwork.showModal();
+});
 campaignSection.querySelector('[data-campaign-prev]').addEventListener('click', () => {
   setCampaignPlaying(false);
   showCampaign(-1);
@@ -320,7 +333,8 @@ campaignSection.querySelector('[data-campaign-next]').addEventListener('click', 
 });
 new IntersectionObserver(([entry]) => { campaignInView = entry.isIntersecting; }).observe(campaignViewport);
 window.setInterval(() => {
-  if (activePage === 'nccn' && campaignPlaying && campaignInView && !document.hidden && !campaignSection.matches(':hover, :focus-within')) showCampaign(1);
+  const readingCampaign = campaignViewport.matches(':focus-within') || (campaignHover.matches && campaignViewport.matches(':hover'));
+  if (activePage === 'nccn' && campaignPlaying && campaignInView && !document.hidden && !campaignArtwork.open && !readingCampaign) showCampaign(1);
 }, 4500);
 
 const companyLoop = document.querySelector('.company-loop');
