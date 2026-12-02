@@ -64,9 +64,6 @@ function startNccnScroll() {
     reveal(definition, definition.querySelectorAll('.definition-heading, .definition-grid article'));
     const partners = home.querySelector('.company-loop-heading');
     reveal(partners, partners.children);
-    const band = home.querySelector('.band-inner');
-    reveal(band, band.querySelectorAll('h2, p:last-of-type, .band-links'));
-
     function revealImportedTopics() {
       for (const topic of content.querySelectorAll('.public-content-topic')) {
         reveal(topic, topic.children);

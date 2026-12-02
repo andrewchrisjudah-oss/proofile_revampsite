@@ -18,35 +18,40 @@ test.describe('Proofile revamp', () => {
     await expect(page.locator('#outcome-tools')).toContainText('National passion communities');
   });
 
-  test('imported public content is readable on its corresponding page', async ({ page }) => {
+  test('each page keeps its useful content and removes repeated imports', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 390, height: 844 });
     const topics = [
-      ['nccn', 'Proof of Proofile'],
-      ['students', 'Your Proofile career passport'],
-      ['outcomes', 'Digital ID & Career Framework'],
-      ['campuses', 'Tell us about your institution.'],
-      ['companies', 'Every participating organization receives ₹5,000 ProofiHIRE Talent Credits'],
-      ['events', 'Hosting events on Proofile']
+      ['nccn', 'Proof of Proofile', 'Design Your Future.'],
+      ['students', 'Another Proofile example', 'Your Proofile career passport'],
+      ['outcomes', 'Viksit Campus level guide', 'Benefits at every level'],
+      ['campuses', 'Register your institution.', 'Tell us about your institution.'],
+      ['companies', 'Campus and employer partners', 'ProofiHIRE platform'],
+      ['events', 'From idea to a live national event.', 'Event hosting resources']
     ];
 
-    for (const [route, topic] of topics) {
+    for (const [route, title, removed] of topics) {
       await page.goto(`/#${route}`);
       const banner = page.locator('.reference-campaigns');
       if (route === 'nccn') await expect(banner).toBeVisible();
       else await expect(banner).toBeHidden();
-      const heading = page.locator('[data-page]:not([hidden]) [data-public-content]').getByRole('heading', { name: topic, exact: true, level: 3 });
-      await expect(heading).toBeVisible();
-      const section = heading.locator('..');
-      await expect(section.locator('.public-content-copy')).toBeVisible();
-      await expect(section.locator('.public-content-copy p, .public-content-copy ul').first()).toBeVisible();
+      const active = page.locator('[data-page]:not([hidden])');
+      await expect(active.getByRole('heading', { name: title, exact: true })).toBeVisible();
+      await expect(active.getByRole('heading', { name: removed, exact: true })).toHaveCount(0);
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     }
 
-    const collegesContent = page.locator('[data-page="outcomes"] [data-public-content]');
-    await expect(collegesContent).not.toContainText('Previous banner');
-    await expect(collegesContent.getByRole('heading', { name: 'Page overview and links', exact: true, includeHidden: true })).toHaveCount(0);
-    await expect(collegesContent.locator('.public-resources').getByRole('link', { name: 'ProofiHIRE', exact: true, includeHidden: true })).toHaveAttribute('href', 'https://www.proofile.in/proofihire');
-    await expect(page.locator('[data-page="events"] [data-public-content]').getByRole('link', { name: 'Host your event now' })).toHaveAttribute('href', 'https://company.proofile.in/');
+    await expect(page.locator('.page-companies')).not.toContainText('Build the Future Workforce');
+    await expect(page.locator('.page-companies')).not.toContainText('Organization Name *');
+    await expect(page.locator('.page-events').getByRole('link', { name: 'Host your event now' })).toHaveAttribute('href', 'https://company.proofile.in/');
+    await expect(page.locator('.page-campuses').getByRole('link', { name: 'Register your college', includeHidden: true })).toHaveAttribute('href', 'https://www.proofile.in/register?type=college');
+
+    await page.goto('/#outcomes');
+    const firstLevel = page.locator('.public-level').first();
+    await expect(page.locator('.public-level')).toHaveCount(7);
+    await firstLevel.locator('summary').click();
+    await expect(firstLevel.getByRole('heading', { name: 'For Students' })).toBeVisible();
+    await expect(firstLevel).not.toContainText('Go to level');
   });
 
   test('featured profiles autoplay, wrap and open their live pages', async ({ page }) => {

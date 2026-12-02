@@ -27,7 +27,7 @@ function renderContentRecords(records) {
       paragraph.append(link);
       fragment.append(paragraph);
     } else {
-      fragment.append(contentElement(record.type === 'heading' ? 'h4' : 'p', record.text));
+      fragment.append(contentElement(record.type === 'heading' ? 'h3' : 'p', record.text));
     }
   }
   return fragment;
@@ -53,21 +53,31 @@ function referenceImage(name, alt = '', className) {
   return image;
 }
 
-function renderContentCards(records, startsGroup, photos = {}) {
-  const { introduction, groups } = splitContent(records, startsGroup);
-  const fragment = renderContentRecords(introduction);
+function renderAudienceDirectory(records) {
+  const audiences = [
+    ['Students', 'students', '#students', 'Explore student profiles'],
+    ['Colleges', 'campus', '#outcomes', 'Explore Viksit Campus'],
+    ['Educators', 'educators'],
+    ['Companies', 'companies', '#companies', 'Explore ProofiHIRE']
+  ];
   const grid = contentElement('div', '', 'public-card-grid');
-  for (const [heading, ...copy] of groups) {
-    const card = contentElement('article', '', 'public-card');
-    if (photos[heading.text]) {
-      card.classList.add('public-card-with-photo');
-      card.append(referenceImage(photos[heading.text], '', 'public-card-photo'));
+  const educators = records.slice(
+    records.findIndex(record => record.text === 'Educators') + 1,
+    records.findIndex(record => record.text === 'Companies')
+  ).filter(record => record.type === 'item');
+  for (const [name, image, href, label] of audiences) {
+    const card = contentElement('article', '', 'public-card public-card-with-photo');
+    card.append(referenceImage(image, '', 'public-card-photo'), contentElement('h3', name));
+    if (href) {
+      const link = contentElement('a', label);
+      link.href = href;
+      card.append(link);
+    } else {
+      card.append(renderContentRecords(educators));
     }
-    card.append(contentElement('h4', heading.text), renderContentRecords(copy));
     grid.append(card);
   }
-  fragment.append(grid);
-  return fragment;
+  return grid;
 }
 
 const profileSnapshotDetails = {
@@ -105,7 +115,7 @@ function renderProfileSlide(record, index, total) {
   }
 
   const details = contentElement('div', '', 'profile-snapshot-details');
-  const heading = contentElement('h4', name);
+  const heading = contentElement('h3', name);
   heading.id = `profile-snapshot-name-${slug}`;
   details.append(contentElement('span', 'Verified Proofile', 'profile-snapshot-label'), heading);
   if (education) {
@@ -212,7 +222,7 @@ function renderProofileSnapshots(records) {
       const exit = animations[0];
       exit.onfinish = () => outgoing.classList.remove('is-leaving');
     }
-    if (!autoplay) announcement.textContent = `${incoming.querySelector('h4').textContent}. ${count.textContent}.`;
+    if (!autoplay) announcement.textContent = `${incoming.querySelector('h3').textContent}. ${count.textContent}.`;
     queueAdvance();
   }
 
@@ -291,19 +301,7 @@ function renderTestimonials(records) {
     grid.append(card);
   }
   fragment.append(grid);
-  if (firstStatIndex >= 0) fragment.append(renderContentRecords(records.slice(firstStatIndex)));
   return fragment;
-}
-
-function renderContentMetrics(records) {
-  const metrics = contentElement('dl', '', 'public-metrics');
-  for (let index = 0; index < records.length; index += 2) {
-    const [value, label] = records.slice(index, index + 2);
-    const metric = contentElement('div');
-    metric.append(contentElement('dt', label.text), contentElement('dd', value.text));
-    metrics.append(metric);
-  }
-  return metrics;
 }
 
 function renderPartnerNetwork(records) {
@@ -340,124 +338,75 @@ function renderPartnerNetwork(records) {
       item.append(contentElement('span', name));
       list.append(item);
     }
-    group.append(contentElement('h4', heading), list);
+    group.append(contentElement('h3', heading), list);
     network.append(group);
   }
   network.append(renderContentRecords(records.filter(record => record.type === 'paragraph')));
   return network;
 }
 
-function renderContentTopic(title, records) {
-  const section = contentElement('section', '', 'public-content-topic');
-  const body = contentElement('div', '', 'public-content-copy');
-  if (title === 'Proof of Proofile') {
-    body.append(renderTestimonials(records));
-  } else if (title === 'The people, not the paper.') {
-    body.append(renderProofileSnapshots(records));
-  } else if (title === 'Signed by campuses, chosen by corporates.') {
-    body.append(renderPartnerNetwork(records));
-  } else if (title === 'Hosting events on Proofile') {
-    const featureIndex = records.findIndex(record => record.text === 'LIVE');
-    body.append(renderContentRecords(featureIndex < 0 ? records : records.slice(0, featureIndex)));
-    if (featureIndex >= 0) {
-      const feature = contentElement('aside', '', 'public-card');
-      feature.append(renderContentRecords(records.slice(featureIndex)));
-      body.append(feature);
-    }
-  } else if (title === 'One platform. Four stakeholders.') {
-    const audiences = ['Students', 'Colleges', 'Educators', 'Companies'];
-    const content = records.filter(record => !/^(Previous|Next|0[1-4])$/.test(record.text));
-    body.append(renderContentCards(content, record => audiences.includes(record.text), {
-      Students: 'students', Colleges: 'campus', Educators: 'educators', Companies: 'companies'
-    }));
-  } else if (title === "India's first complete campus transformation digital ecosystem") {
-    const photos = [
-      ['students', 'Students', 'Students collaborating around a table'],
-      ['campus', 'Campus', 'University campus buildings and grounds'],
-      ['intelligence', 'Intelligence', 'People working together around a table']
-    ];
-    const photoLabels = new Set(['Engaged students on campus', 'A modern Indian college campus', 'Dashboard and analytics', ...photos.map(([, label]) => label)]);
-    body.append(renderContentRecords(records.filter(record => !photoLabels.has(record.text))));
-    const gallery = contentElement('div', '', 'public-campus-gallery');
-    for (const [file, label, alt] of photos) {
-      const figure = contentElement('figure');
-      figure.append(referenceImage(file, alt), contentElement('figcaption', label));
-      gallery.append(figure);
-    }
-    body.append(gallery);
-  } else if (title === 'Your Proofile career passport') {
-    const figure = contentElement('figure', '', 'public-passport-portrait');
-    figure.append(referenceImage('testimonial-lekhaa-balamurugan', 'Lekhaa Balamurugan'), contentElement('figcaption', 'Lekhaa Balamurugan · Christ University'));
-    body.append(figure, renderContentRecords(records));
-  } else if (title === 'Start now. Grow to Viksit.') {
-    body.append(renderContentCards(records, record => ['Entry', 'Professional', 'Flagship'].includes(record.text)));
-  } else if (title === 'Viksit Campus.') {
-    const [intro, ...details] = records;
-    const journeyIndex = details.findIndex(record => record.text === 'The Journey');
-    const journey = details.filter(record => record.type === 'item');
-    section.classList.add('public-framework-overview');
-    body.append(
-      renderContentRecords([intro]),
-      renderContentMetrics(details.slice(0, journeyIndex)),
-      contentElement('h4', 'The journey'),
-      renderContentRecords(journey)
-    );
-  } else if (title === 'The numbers speak.') {
-    const quoteIndex = records.findIndex(record => record.text.startsWith('“'));
-    body.append(renderContentMetrics(records.slice(0, quoteIndex)), renderContentRecords(records.slice(quoteIndex)));
-  } else if (['Why become a Viksit Campus?', 'Skill Transformation at Scale.'].includes(title)) {
-    body.append(renderContentCards(records, record => record.type === 'heading'));
-  } else {
-    body.append(renderContentRecords(records));
+const viksitLevelTitles = [
+  'Digital ID & Career Framework',
+  'Events Connect & Automation Platform',
+  'Self to Campus Skill Matrix',
+  'Discover Passion & Set Your Direction',
+  'SkillUP Masterclass. 8PM',
+  'Certification & Assessment Practice',
+  'Career Connect Nationwide Opportunities'
+];
+
+function renderViksitLevels(sections) {
+  const guide = contentElement('div', '', 'public-viksit-guide');
+  const gallery = contentElement('div', '', 'public-campus-gallery');
+  for (const [file, label, alt] of [
+    ['students', 'Students', 'Students collaborating around a table'],
+    ['campus', 'Campus', 'University campus buildings and grounds'],
+    ['intelligence', 'Planning', 'People working together around a table']
+  ]) {
+    const figure = contentElement('figure');
+    figure.append(referenceImage(file, alt), contentElement('figcaption', label));
+    gallery.append(figure);
   }
-  section.append(contentElement('h3', title), body);
-  return section;
+  guide.append(gallery);
+  for (const [index, title] of viksitLevelTitles.entries()) {
+    const level = sections.get(title);
+    if (!level) continue;
+    const panel = contentElement('details', '', 'public-level');
+    const summary = contentElement('summary', `Level ${index + 1} · ${title}`);
+    const benefits = contentElement('div', '', 'public-level-benefits');
+    benefits.append(renderContentRecords(level.filter(record => record.type !== 'text')));
+    panel.append(summary, benefits);
+    guide.append(panel);
+  }
+  return guide;
 }
 
-function renderResourceLinks(records, source) {
-  const list = contentElement('ul', '', 'public-resource-links');
-  const seen = new Set([source, 'https://www.proofile.in/']);
-  for (const record of records) {
-    if (record.type !== 'link' || seen.has(record.url)) continue;
-    seen.add(record.url);
-    const link = contentElement('a', record.text);
-    link.href = record.url;
-    const item = contentElement('li');
-    item.append(link);
-    list.append(item);
-  }
-  if (!list.childElementCount) return document.createDocumentFragment();
-  const section = contentElement('section', '', 'public-content-topic public-resources');
-  section.append(contentElement('h3', 'Official resources'), list);
-  return section;
+function appendContentSection(fragment, title, content) {
+  const section = contentElement('section', '', 'public-content-topic');
+  const body = contentElement('div', '', 'public-content-copy');
+  body.append(content);
+  section.append(contentElement('h2', title), body);
+  fragment.append(section);
 }
 
 function renderPublicContent(mount, sources) {
   const route = mount.closest('[data-page]').dataset.page;
-  const documents = sources.filter(source => source.route === route);
+  const sections = new Map(sources.filter(source => source.route === route).flatMap(source =>
+    source.sections.map(section => [section.title, section.records])
+  ));
   const fragment = document.createDocumentFragment();
-  for (const { title, source, sections } of documents) {
-    const group = contentElement('section', '', 'public-content-group');
-    const heading = contentElement('h2', title);
-    const sourcePath = new URL(source).pathname;
-    const sourceLabel = {
-      '/survey/company': 'Open the official company survey',
-      '/viksit': 'View Viksit Campus on Proofile.in',
-      '/register': 'Register your college on Proofile.in'
-    }[sourcePath] || 'View original page';
-    const sourceLink = contentElement('a', sourceLabel, 'public-content-source');
-    sourceLink.href = source;
-    group.append(heading, sourceLink);
-    let overview;
-    for (const { title: sectionTitle, records } of sections) {
-      if (sectionTitle === 'Page overview and links') {
-        overview = records;
-        continue;
-      }
-      group.append(renderContentTopic(sectionTitle, records));
-    }
-    if (overview) group.append(renderResourceLinks(overview, source));
-    fragment.append(group);
+  if (route === 'nccn') {
+    const audiences = sections.get('One platform. Four stakeholders.');
+    const testimonials = sections.get('Proof of Proofile');
+    if (audiences) appendContentSection(fragment, 'Who NCCN serves', renderAudienceDirectory(audiences));
+    if (testimonials) appendContentSection(fragment, 'Proof of Proofile', renderTestimonials(testimonials));
+  } else if (route === 'outcomes') {
+    appendContentSection(fragment, 'Viksit Campus level guide', renderViksitLevels(sections));
+  } else if (route === 'companies') {
+    const partners = sections.get('Signed by campuses, chosen by corporates.');
+    const profiles = sections.get('The people, not the paper.');
+    if (partners) appendContentSection(fragment, 'Campus and employer partners', renderPartnerNetwork(partners));
+    if (profiles) appendContentSection(fragment, 'The people, not the paper.', renderProofileSnapshots(profiles));
   }
   mount.replaceChildren(fragment);
 }
