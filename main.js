@@ -878,11 +878,11 @@ function showCandidate(key) {
 document.querySelectorAll('[data-candidate]').forEach((button) => button.addEventListener('click', () => showCandidate(button.dataset.candidate)));
 
 const eventFormats = {
-  hackathon: { word: 'Campus', name: 'Hack the Future', copy: 'Build fast, mentor deeply and spotlight student problem-solvers.', title: 'Hack the<br>Future', date: '18–19 December · Bengaluru' },
-  career: { word: 'Career', name: 'Career Connect', copy: 'Bring employers and emerging talent into one focused campus experience.', title: 'Career<br>Connect', date: '24 January · Your campus' },
-  showcase: { word: 'Student', name: 'Student Showcase', copy: 'Turn projects, skills and creative work into visible proof.', title: 'Student<br>Showcase', date: '08 February · National stream' },
-  masterclass: { word: 'Industry', name: 'Industry Masterclass', copy: 'Create direct learning moments with practitioners and leaders.', title: 'Industry<br>Masterclass', date: '15 February · Hybrid' },
-  community: { word: 'Community', name: 'Campus Community', copy: 'Help students find peers, collaborators and shared momentum.', title: 'Campus<br>Community', date: '02 March · Open meetup' }
+  learning: { word: 'Learning', copy: 'Host workshops, masterclasses and hands-on sessions that help students build practical skills.', example: 'Workshops and masterclasses' },
+  competitions: { word: 'Campus', copy: 'Give students a chance to tackle problems, test their skills and present their work.', example: 'Hackathons and case challenges' },
+  networking: { word: 'Community', copy: 'Bring students, alumni, mentors and campus communities together to meet and collaborate.', example: 'Meetups and panel discussions' },
+  institutional: { word: 'Campus', copy: 'Bring your institution together for festivals, conferences and department-led events.', example: 'Campus festivals and conferences' },
+  volunteering: { word: 'Volunteering', copy: 'Organize service projects and volunteering opportunities that support your community.', example: 'Service projects and volunteering drives' }
 };
 const eventWord = document.getElementById('event-word');
 const eventTrack = document.getElementById('event-cards');
@@ -910,10 +910,11 @@ function showEventFormat(key) {
   eventWord.classList.remove('word-animate');
   void eventWord.offsetWidth;
   eventWord.classList.add('word-animate');
-  document.getElementById('selected-event').textContent = selected.name;
+  const name = eventCards[selectedEventIndex].textContent;
+  document.getElementById('selected-event').textContent = name;
   document.getElementById('selected-event-copy').textContent = selected.copy;
-  document.getElementById('preview-title').innerHTML = selected.title;
-  document.getElementById('preview-date').textContent = selected.date;
+  document.getElementById('preview-title').textContent = name;
+  document.getElementById('preview-format').textContent = selected.example;
 }
 function stepEventGallery(direction) {
   const count = eventCards.length;
@@ -954,7 +955,7 @@ eventTrack.addEventListener('keydown', (event) => {
   eventCards[selectedEventIndex].focus({ preventScroll: true });
 });
 
-const eventWords = ['Campus', 'Career', 'Student', 'National'];
+const eventWords = ['Campus', 'Learning', 'Community', 'Student'];
 let eventWordIndex = 0;
 if (!reducedMotion) {
   window.setInterval(() => {
@@ -994,6 +995,6 @@ document.querySelectorAll('[data-scroll-flow]').forEach((button) => button.addEv
 
 showProfileStep(0);
 showOutcome(0);
-showEventFormat('hackathon');
+showEventFormat(eventCards[0].dataset.event);
 showStage(0);
 syncRoute();

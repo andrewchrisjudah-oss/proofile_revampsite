@@ -208,8 +208,8 @@ test.describe('Proofile revamp', () => {
     await expect(page.locator('#candidate-name')).toHaveText(candidateName.trim());
 
     await page.getByRole('link', { name: 'Host Your Event', exact: true }).first().click();
-    await page.locator('[data-event="career"]').click();
-    await expect(page.locator('#selected-event')).toHaveText('Career Connect');
+    await page.locator('[data-event="competitions"]').click();
+    await expect(page.locator('#selected-event')).toHaveText('Competitions & Challenges');
     await page.locator('[data-stage="2"]').click();
     await expect(page.locator('#stage-title')).toHaveText('Make the moment effortless.');
     await expect(page.getByRole('button', { name: 'Go live' })).toHaveAttribute('aria-pressed', 'true');
@@ -231,13 +231,13 @@ test.describe('Proofile revamp', () => {
       const activeCard = page.locator('#event-cards [aria-pressed="true"]');
       const gallery = page.locator('.event-gallery');
       await gallery.scrollIntoViewIfNeeded();
-      await expect(activeCard).toHaveAttribute('data-event', 'hackathon');
+      await expect(activeCard).toHaveAttribute('data-event', 'learning');
       await expect(activeCard).toHaveCSS('transition-property', 'none');
       await page.getByRole('button', { name: 'Previous event format' }).click();
-      await expect(activeCard).toHaveAttribute('data-event', 'community');
+      await expect(activeCard).toHaveAttribute('data-event', 'volunteering');
       await activeCard.focus();
       await page.keyboard.press('ArrowRight');
-      await expect(activeCard).toHaveAttribute('data-event', 'hackathon');
+      await expect(activeCard).toHaveAttribute('data-event', 'learning');
       await expect(activeCard).toBeFocused();
 
       const card = await activeCard.boundingBox();
@@ -252,9 +252,9 @@ test.describe('Proofile revamp', () => {
         await session.send('Input.dispatchTouchEvent', { type, touchPoints });
       }
 
-      await expect(activeCard).toHaveAttribute('data-event', 'career');
-      await expect(page.locator('#selected-event')).toHaveText('Career Connect');
-      await expect(page.locator('#preview-date')).toHaveText('24 January · Your campus');
+      await expect(activeCard).toHaveAttribute('data-event', 'competitions');
+      await expect(page.locator('#selected-event')).toHaveText('Competitions & Challenges');
+      await expect(page.locator('#preview-format')).toHaveText('Hackathons and case challenges');
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
     } finally {
       await page.close();
