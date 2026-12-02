@@ -430,7 +430,9 @@ function renderViksitLevels(sections) {
     photo.draggable = false;
     const caption = contentElement('span', '', 'viksit-level-caption');
     caption.append(contentElement('span', 'Level ' + level.number), contentElement('strong', level.title));
-    card.append(photo, caption);
+    const face = contentElement('span', '', 'viksit-level-photo');
+    face.append(photo, caption);
+    card.append(face);
     card.addEventListener('click', event => {
       if (dragged && event.detail !== 0) return;
       setActiveLevel(index);
@@ -456,8 +458,17 @@ function renderViksitLevels(sections) {
     return card;
   });
 
+  function setCardDepth(focalIndex) {
+    cards.forEach((card, i) => {
+      const offset = Math.max(-1.5, Math.min(1.5, i - focalIndex));
+      card.style.setProperty('--level-tilt', offset * 21 + 'deg');
+      card.style.setProperty('--level-depth', -Math.abs(offset) * 30 + 'px');
+    });
+  }
+
   function setActiveLevel(index) {
     active = index;
+    setCardDepth(active);
     cards.forEach((card, i) => {
       card.classList.toggle('is-active', i === active);
       if (i === active) buttons[i].setAttribute('aria-current', 'step');
@@ -470,13 +481,29 @@ function renderViksitLevels(sections) {
 
   function selectLevel(index) {
     setActiveLevel(Math.max(0, Math.min(index, cards.length - 1)));
+    const card = cards[active];
+    const inset = (stage.clientWidth - card.offsetWidth) / 2;
     stage.scrollTo({
-      left: cards[active].offsetLeft - cards[0].offsetLeft,
+      left: card.offsetLeft - cards[0].offsetLeft - inset,
       behavior: motionPreference.matches ? 'instant' : 'smooth'
     });
   }
 
+  let depthFrame = 0;
+  stage.addEventListener('scroll', () => {
+    if (motionPreference.matches || depthFrame || cards.length < 2) return;
+    depthFrame = requestAnimationFrame(() => {
+      const step = cards[1].offsetLeft - cards[0].offsetLeft;
+      const inset = (stage.clientWidth - cards[0].offsetWidth) / 2;
+      if (step > 0) setCardDepth((stage.scrollLeft + inset) / step);
+      depthFrame = 0;
+    });
+  }, { passive: true });
+
   stage.addEventListener('scrollend', () => {
+    cancelAnimationFrame(depthFrame);
+    depthFrame = 0;
+    setCardDepth(active);
     const start = stage.scrollLeft;
     const origin = cards[0].offsetLeft;
     const card = cards[active];

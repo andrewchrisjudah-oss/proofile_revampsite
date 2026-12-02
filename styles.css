@@ -1875,7 +1875,7 @@ strong, b, .network-stats, .profile-status, .dashboard-stats { font-variant-nume
   grid-auto-columns: calc((100% - 2 * var(--level-gap)) / 3);
   gap: var(--level-gap);
   overflow-x: auto;
-  padding-block: .25rem .85rem;
+  padding-block: .8rem 1.2rem;
   scroll-snap-type: x mandatory;
   scrollbar-width: thin;
   user-select: none;
@@ -1888,19 +1888,29 @@ strong, b, .network-stats, .profile-status, .dashboard-stats { font-variant-nume
   position: relative;
   aspect-ratio: 3 / 2;
   padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--line-light);
+  border: 0;
   border-radius: .65rem;
   color: var(--paper);
-  background: var(--olive);
+  background: none;
   text-align: left;
   cursor: pointer;
-  scroll-snap-align: start;
-  transition: box-shadow var(--duration-fast) var(--ease-smooth-out);
+  scroll-snap-align: center;
 }
-.public-level.is-active { border-color: var(--terracotta); }
-.public-level:hover { box-shadow: 0 5px 12px rgba(41, 47, 33, .17); }
-.public-level:focus-visible { outline: 2px solid var(--paper); outline-offset: -5px; }
+.viksit-level-photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-light);
+  border-radius: inherit;
+  background: var(--olive);
+  box-shadow: 0 5px 9px rgba(41, 47, 33, .1);
+  transform: perspective(760px) translateZ(var(--level-depth, 0px)) rotateY(var(--level-tilt, 0deg));
+  transition: transform 360ms var(--ease-smooth-out), box-shadow 220ms ease-out;
+}
+.public-level.is-active .viksit-level-photo { border-color: var(--terracotta); }
+.public-level:is(:hover, :focus-visible) .viksit-level-photo { box-shadow: 0 7px 13px rgba(41, 47, 33, .2); }
+.public-level:focus-visible { outline: 2px solid var(--olive); outline-offset: -1px; }
+.viksit-level-stage.is-dragging .viksit-level-photo { transition: none; }
 .viksit-level-stage.is-dragging .public-level { cursor: grabbing; }
 
 .public-level img, .viksit-level-cover img {
@@ -1978,5 +1988,6 @@ strong, b, .network-stats, .profile-status, .dashboard-stats { font-variant-nume
   .viksit-level-index button { min-width: 35px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .viksit-level-photo { transform: none; transition: none; }
   .viksit-level-dialog[open] { animation: none; }
 }
