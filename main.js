@@ -14,6 +14,7 @@ let studentIntroTimeline;
 let aboutIntroTimeline;
 let nccnScrollMedia;
 let advisorScrollMedia;
+let studentScrollMedia;
 
 if (window.gsap && window.ScrollTrigger) {
   gsap.registerPlugin(ScrollTrigger);
@@ -201,11 +202,104 @@ function syncHomeProfilePlayback() {
 }
 document.addEventListener('visibilitychange', syncHomeProfilePlayback);
 
+function startStudentScroll() {
+  if (!window.gsap || !window.ScrollTrigger || studentScrollMedia) return;
+  const students = document.querySelector('.page-students');
+  studentScrollMedia = gsap.matchMedia(students);
+  studentScrollMedia.add('(prefers-reduced-motion: no-preference) and (min-width: 651px)', () => {
+    const wave = students.querySelector('.student-wave');
+    const tiles = Array.from(wave.querySelectorAll('.student-wave-tile'));
+    const moves = tiles.map(tile => ({
+      shift: gsap.quickTo(tile, 'y', { duration: .38, ease: 'power2.out' }),
+      tilt: gsap.quickTo(tile, 'rotationX', { duration: .38, ease: 'power2.out' })
+    }));
+    const settle = gsap.delayedCall(.14, () => {
+      moves.forEach(({ shift, tilt }) => { shift(0); tilt(0); });
+    }).pause();
+
+    ScrollTrigger.create({
+      trigger: wave,
+      start: 'top bottom',
+      end: 'bottom top',
+      onUpdate: trigger => {
+        const velocity = gsap.utils.clamp(-1, 1, trigger.getVelocity() / 1150);
+        moves.forEach(({ shift, tilt }, index) => {
+          const weight = Math.sin((trigger.progress * 2 - index * .32) * Math.PI);
+          shift(velocity * weight * 22);
+          tilt(velocity * weight * 14);
+        });
+        settle.restart(true);
+      }
+    });
+  });
+
+  studentScrollMedia.add('(prefers-reduced-motion: no-preference) and (min-width: 901px) and (min-height: 580px)', () => {
+    const gallery = students.querySelector('.student-audiences');
+    const viewport = gallery.querySelector('.student-audience-viewport');
+    const track = gallery.querySelector('.student-audience-track');
+    const distance = () => track.scrollWidth - viewport.clientWidth;
+    gallery.classList.add('is-scroll-linked');
+    gsap.to(track, {
+      x: () => -distance(),
+      ease: 'none',
+      scrollTrigger: {
+        id: 'student-digital-id-gallery',
+        trigger: gallery,
+        start: () => 'top ' + (document.querySelector('.site-header').offsetHeight + 16),
+        end: () => '+=' + distance(),
+        pin: true,
+        scrub: .35,
+        invalidateOnRefresh: true
+      }
+    });
+    return () => gallery.classList.remove('is-scroll-linked');
+  });
+}
+
+const passport = document.querySelector('.student-barrel');
+const passportFeatures = Array.from(passport.querySelectorAll('[data-passport-item]'));
+const passportDetail = document.getElementById('passport-feature-detail');
+let passportIndex = 0;
+
+function selectPassportFeature(index) {
+  const count = passportFeatures.length;
+  const half = Math.floor(count / 2);
+  passportIndex = (index + count) % count;
+  passportFeatures.forEach((feature, position) => {
+    const offset = (position - passportIndex + count + half) % count - half;
+    feature.style.setProperty('--step', offset);
+    feature.dataset.distance = Math.abs(offset);
+    feature.setAttribute('aria-pressed', String(offset === 0));
+    feature.tabIndex = offset === 0 ? 0 : -1;
+  });
+  passportDetail.textContent = passportFeatures[passportIndex].dataset.detail;
+}
+
+selectPassportFeature(0);
+passport.classList.add('is-rotating');
+passport.querySelector('.student-barrel-controls').hidden = false;
+passportFeatures.forEach((feature, index) => {
+  feature.addEventListener('click', () => selectPassportFeature(index));
+  feature.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    selectPassportFeature(passportIndex + (event.key === 'ArrowDown' ? 1 : -1));
+    passportFeatures[passportIndex].focus({ preventScroll: true });
+  });
+});
+passport.querySelectorAll('[data-passport-step]').forEach(button => {
+  button.addEventListener('click', () => {
+    selectPassportFeature(passportIndex + Number(button.dataset.passportStep));
+  });
+});
+
 function showPage(name, scroll = true) {
   const nextPage = allowedPages.includes(name) ? name : activePage;
   if (activePage === 'students' && nextPage !== 'students') {
     stopProfileTour();
     profileVideo.pause();
+    studentScrollMedia?.revert();
+    studentScrollMedia = undefined;
   }
   activePage = nextPage;
   if (nextPage !== 'nccn' && nccnScrollMedia) {
@@ -237,6 +331,7 @@ function showPage(name, scroll = true) {
   animatePageIn(pages.find((page) => page.dataset.page === nextPage));
   if (scroll) window.scrollTo({ top: 0, behavior: reducedMotion || nextPage === 'nccn' ? 'instant' : 'smooth' });
   if (nextPage === 'nccn') startNccnScroll();
+  if (nextPage === 'students') startStudentScroll();
   if (nextPage === 'advisors') startAdvisorScroll();
 }
 

@@ -1681,3 +1681,198 @@ strong, b, .network-stats, .profile-status, .dashboard-stats { font-variant-nume
 }
 
 .page h1 em { font-style: normal; }
+
+.student-feature { padding-block: clamp(3.5rem, 7vw, 7rem); }
+.student-feature-copy h2 {
+  margin: .8rem 0 1.4rem;
+  font: 400 clamp(2.4rem, 4.5vw, 4.5rem)/1.08 Anton, "Arial Narrow", sans-serif;
+  text-transform: uppercase;
+  text-wrap: initial;
+}
+.student-feature-copy h2 em {
+  display: block;
+  color: var(--terracotta);
+  font: italic 400 1.02em/1.05 var(--serif);
+  text-transform: none;
+}
+.student-feature-copy > p:not(.eyebrow) { max-width: 54ch; color: var(--muted); line-height: 1.7; }
+.student-feature-copy > p + p { margin-top: .85rem; }
+.student-story { background: var(--paper); }
+.student-story-layout, .student-id-intro {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(2rem, 6vw, 6rem);
+}
+.student-wave {
+  display: grid;
+  align-items: center;
+  gap: .95rem;
+  perspective: 620px;
+  padding: 1.5rem min(5vw, 3.5rem);
+}
+.student-wave-tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.2rem;
+  min-height: 4rem;
+  color: var(--cream);
+  background: var(--olive);
+  border-radius: .6rem;
+  font: 400 clamp(1.15rem, 2vw, 1.6rem)/1.15 Anton, sans-serif;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  transform: rotateZ(-3deg);
+}
+.student-wave-tile:nth-child(even) { transform: rotateZ(3deg); }
+.student-wave-tile:nth-child(2) { background: var(--sage); color: var(--ink); }
+.student-wave-tile:nth-child(3) { background: var(--clementine); color: var(--ink); }
+.student-wave-tile:nth-child(4) { background: var(--terracotta); }
+.student-wave-tile i {
+  display: block;
+  width: 1.5rem;
+  aspect-ratio: 1;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.student-wave-tile:nth-child(2) i { border-radius: 0; transform: rotate(45deg) scale(.75); }
+.student-wave-tile:nth-child(3) i { border-width: .35rem; }
+.student-wave-tile:nth-child(4) i { border-radius: .25rem .25rem .25rem 0; }
+
+.student-passport { background: var(--soft-olive); }
+.student-passport h2 { font-size: clamp(2.3rem, 3.65vw, 3.6rem); }
+.student-passport-layout {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.25rem, 3vw, 3rem);
+  align-items: center;
+}
+.student-passport-outcomes h3, .student-audience-heading h3 {
+  font: 400 clamp(1.35rem, 2.5vw, 2rem)/1.1 Anton, sans-serif;
+  text-transform: uppercase;
+}
+.student-passport-outcomes ul { display: grid; gap: .65rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.student-passport-outcomes li {
+  padding: .8rem .9rem;
+  border: 1px solid var(--line-light);
+  border-left: 3px solid var(--clementine);
+  border-radius: .35rem;
+  background: var(--paper);
+}
+.student-passport-outcomes strong { color: var(--olive); }
+.student-passport-outcomes p, #passport-feature-detail { margin: .3rem 0 0; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+
+.student-barrel-drum { display: grid; align-items: center; gap: .4rem; }
+.student-barrel-drum button {
+  min-height: 3rem;
+  padding: .5rem;
+  border: 1px solid var(--olive);
+  border-radius: .45rem;
+  color: var(--olive);
+  background: var(--paper);
+  font-weight: 600;
+  cursor: pointer;
+}
+.student-barrel-drum button:is(:hover, [aria-pressed="true"]) { background: var(--olive); color: var(--cream); }
+.student-barrel.is-rotating .student-barrel-drum {
+  height: 14rem;
+  perspective: 500px;
+}
+.student-barrel.is-rotating .student-barrel-drum button {
+  grid-area: 1 / 1;
+  z-index: var(--depth, 3);
+  margin-inline: .75rem;
+  opacity: var(--face-opacity, 1);
+  transform: translateZ(-7.75rem) rotateX(calc(var(--step, 0) * -30deg)) translateZ(7.75rem);
+  transition: transform 380ms var(--ease-smooth-out), opacity 250ms ease-out, background-color 180ms ease-out;
+}
+.student-barrel.is-rotating .student-barrel-drum button[data-distance="3"] { visibility: hidden; }
+.student-barrel-drum button[data-distance="1"] { --depth: 2; --face-opacity: .85; }
+.student-barrel-drum button[data-distance="2"] { --depth: 1; --face-opacity: .67; }
+.student-barrel-controls { display: flex; justify-content: center; gap: .5rem; }
+.student-barrel-controls button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--olive);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--olive);
+  cursor: pointer;
+}
+.student-barrel-controls button:hover { background: var(--olive); color: var(--cream); }
+#passport-feature-detail { min-height: 4.2em; margin-top: .85rem; text-align: center; }
+
+.student-digital-id { background: var(--paper); }
+.student-id-card {
+  overflow: hidden;
+  max-width: 25rem;
+  width: 100%;
+  justify-self: center;
+  border: 1px solid var(--line-light);
+  border-radius: 1rem;
+  background: var(--paper);
+  box-shadow: 0 16px 44px color-mix(in srgb, var(--olive) 13%, transparent);
+}
+.student-id-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .85rem 1rem;
+  background: var(--olive);
+  color: var(--cream);
+}
+.student-id-card-top span { padding: .3rem .65rem; border-radius: 2rem; background: var(--clementine); color: var(--ink); font-size: .8rem; font-weight: 600; }
+.student-id-card-body { padding: 1.35rem; text-align: center; }
+.student-id-card-body img { display: block; margin: 0 auto .65rem; border: 2px solid var(--clementine); border-radius: 50%; }
+.student-id-card-body h3 { font: 400 1.5rem/1.15 Anton, sans-serif; text-transform: uppercase; }
+.student-id-card-body p { margin-top: .3rem; color: var(--muted); font-size: .85rem; }
+.student-id-stats, .student-id-skills { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin: .8rem 0; padding: 0; list-style: none; }
+.student-id-stats span { padding: .3rem .65rem; border: 1px solid var(--line-light); border-radius: 2rem; color: var(--olive); font-size: .85rem; }
+.student-id-skills li { padding: .3rem .6rem; border-radius: 2rem; background: var(--soft-olive); font-size: .75rem; }
+.student-id-progress { display: grid; gap: .2rem; color: var(--muted); font-size: .75rem; text-align: right; }
+.student-id-progress progress { width: 100%; height: .75rem; accent-color: var(--terracotta); }
+
+.student-audiences { margin-top: clamp(3rem, 7vw, 6rem); padding-block: 1rem; }
+.student-audience-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+.student-audience-cue { display: none; color: var(--olive); font-size: .9rem; }
+.student-audience-track { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.student-audience-track article { padding: clamp(1.2rem, 3vw, 2.5rem); border-left: 4px solid var(--clementine); border-radius: .45rem; background: var(--cream); }
+.student-audience-track article:nth-child(2) { background: var(--soft-olive); }
+.student-audience-track article:nth-child(3) { background: var(--olive); color: var(--cream); }
+.student-audience-track article > p:first-child { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+.student-audience-track h4 { margin: .7rem 0; font: 400 clamp(1.4rem, 3.2vw, 2.6rem)/1.13 var(--serif); }
+.student-audience-track article > p:last-child { line-height: 1.55; max-width: 48ch; }
+.student-audiences.is-scroll-linked .student-audience-cue { display: inline; }
+.student-audiences.is-scroll-linked .student-audience-viewport { overflow: clip; }
+.student-audiences.is-scroll-linked .student-audience-track {
+  display: flex;
+}
+.student-audiences.is-scroll-linked .student-audience-track article { flex: 0 0 74%; }
+
+@media (min-width: 1101px) {
+  .page-home :is(.reference-campaigns, .home-hero) {
+    width: min(1560px, calc(100% - clamp(4rem, 9vw, 10rem)));
+  }
+  .page-home .reference-campaign-viewport { max-height: clamp(10rem, 13vw, 14rem); }
+  .page-home .home-hero {
+    padding-block-start: clamp(3.5rem, 5vw, 5.5rem);
+    grid-template-columns: 1.1fr 1fr;
+    gap: clamp(4rem, 6vw, 7rem);
+  }
+}
+@media (max-width: 900px) {
+  .student-passport-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .student-passport-layout > .student-feature-copy { grid-column: 1 / -1; }
+}
+@media (max-width: 650px) {
+  .student-story-layout, .student-passport-layout, .student-id-intro, .student-audience-track { grid-template-columns: minmax(0, 1fr); }
+  .student-wave { padding-block: .5rem; }
+  .student-wave-tile { transform: none; }
+  .student-wave-tile:nth-child(even) { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .student-barrel.is-rotating .student-barrel-drum button { transition: none; }
+}
