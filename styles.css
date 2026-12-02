@@ -1049,18 +1049,8 @@ strong, b, .network-stats, .profile-status, .dashboard-stats { font-variant-nume
 
 .public-content-topic:has(.profile-snapshots) { gap: .75rem; }
 .public-content-topic > h2 { font: 400 clamp(1.75rem, 3.6vw, 3rem)/1.08 var(--serif); }
-.public-campus-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; }
-.public-campus-gallery figure { margin: 0; }
-.public-campus-gallery img, .public-card-photo { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: .6rem; }
-.public-campus-gallery figcaption { margin-top: .4rem; color: var(--olive); font-size: .9rem; }
+.public-card-photo { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: .6rem; }
 .public-card-with-photo .public-card-photo { margin-bottom: .85rem; }
-
-.public-viksit-guide .public-campus-gallery { margin-bottom: 1.25rem; }
-.public-level { border-top: 1px solid var(--line-light); }
-.public-level:last-child { border-bottom: 1px solid var(--line-light); }
-.public-level summary { padding: .85rem .25rem; color: var(--olive); cursor: pointer; font-weight: 600; }
-.public-level-benefits { padding: 0 .25rem 1.25rem; }
-.public-level-benefits h3 { margin-top: 1rem; }
 
 .public-content-copy {
   min-width: 0;
@@ -1854,7 +1844,7 @@ strong, b, .network-stats, .profile-status, .dashboard-stats { font-variant-nume
 
 @media (min-width: 1101px) {
   .page-home :is(.reference-campaigns, .home-hero) {
-    width: min(1560px, calc(100% - clamp(4rem, 9vw, 10rem)));
+    width: min(1520px, calc(100% - clamp(4rem, 10vw, 11rem)));
   }
   .page-home .reference-campaign-viewport { max-height: clamp(10rem, 13vw, 14rem); }
   .page-home .home-hero {
@@ -1875,4 +1865,112 @@ strong, b, .network-stats, .profile-status, .dashboard-stats { font-variant-nume
 }
 @media (prefers-reduced-motion: reduce) {
   .student-barrel.is-rotating .student-barrel-drum button { transition: none; }
+}
+
+.public-viksit-guide { --level-card: clamp(12rem, 24vw, 16.25rem); --ring-radius: calc(var(--level-card) * 1.12); }
+
+.viksit-level-stage {
+  display: grid;
+  place-items: center;
+  min-height: calc(var(--level-card) * 1.64);
+  overflow: clip;
+  perspective: 850px;
+  background: var(--ink);
+  border-radius: .85rem;
+  touch-action: pan-y;
+}
+.viksit-level-ring {
+  display: grid;
+  width: var(--level-card);
+  aspect-ratio: 5 / 7;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(-1 * var(--ring-radius))) rotateY(var(--ring-angle, 0deg));
+  transition: transform var(--duration-very-slow) var(--ease-smooth-out);
+}
+.public-level {
+  grid-area: 1 / 1;
+  position: relative;
+  border: 1px solid var(--line-dark);
+  border-radius: 4rem 4rem .4rem .4rem;
+  padding: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  color: var(--paper);
+  background: var(--olive);
+  text-align: left;
+  cursor: pointer;
+  transform: rotateY(var(--card-angle)) translateZ(var(--ring-radius));
+}
+.public-level.is-active { border-color: var(--clementine); }
+.public-level:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+.public-level img, .viksit-level-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.viksit-level-caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: .4rem;
+  padding: 3rem .9rem 1.1rem;
+  color: var(--paper);
+  background: linear-gradient(transparent, rgba(23, 28, 17, .94) 57%);
+}
+.viksit-level-caption > :first-child {
+  color: var(--oat);
+  text-transform: uppercase;
+  font: 600 .75rem/1.2 var(--sans);
+  letter-spacing: .07em;
+}
+.viksit-level-caption strong {
+  font: 400 clamp(1.25rem, 2vw, 1.7rem)/1.12 Anton, sans-serif;
+  text-wrap: balance;
+}
+.viksit-level-controls, .viksit-level-index { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; }
+.viksit-level-controls { margin-top: .85rem; }
+.viksit-level-controls button, .viksit-level-close {
+  min-width: 40px;
+  min-height: 44px;
+  padding: 0 .45rem;
+  border: 1px solid var(--line-light);
+  border-radius: .4rem;
+  background: var(--paper);
+  color: var(--olive);
+  cursor: pointer;
+}
+.viksit-level-controls button:is(:hover, [aria-current="step"]) { color: var(--cream); background: var(--olive); }
+
+.viksit-level-dialog {
+  position: fixed;
+  width: min(43rem, calc(100% - 2rem));
+  max-height: min(88dvh, 56rem);
+  padding: 0;
+  border: 0;
+  border-radius: .85rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+.viksit-level-dialog[open] { animation: viksit-level-open var(--duration-fast) var(--ease-smooth-out) both; }
+.viksit-level-dialog::backdrop { background: rgba(23, 28, 17, .69); }
+@keyframes viksit-level-open { from { opacity: 0; transform: translateY(.6rem) scale(.98); } to { opacity: 1; transform: none; } }
+.viksit-level-cover { position: relative; min-height: clamp(11rem, 26vw, 17rem); background: var(--olive); }
+.viksit-level-cover h2 { font: 400 clamp(1.55rem, 4vw, 2.75rem)/1.1 Anton, sans-serif; }
+.viksit-level-cover .viksit-level-caption { padding-inline: clamp(1rem, 4vw, 2rem); }
+.viksit-level-cover form { position: absolute; top: .65rem; right: .65rem; }
+.viksit-level-close { min-width: 44px; font-size: 1.45rem; }
+.public-level-benefits { padding: clamp(1rem, 4vw, 2rem); }
+.public-level-benefits h3 { margin-top: 1rem; }
+
+@media (max-width: 520px) {
+  .viksit-level-controls { display: grid; grid-template-columns: repeat(2, 44px); }
+  .viksit-level-index { grid-area: 2 / 1 / 3 / 3; width: max-content; max-width: calc(100vw - 2rem); justify-self: center; }
+  .viksit-level-index button { min-width: 35px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .viksit-level-ring { transition: none; }
+  .viksit-level-dialog[open] { animation: none; }
 }

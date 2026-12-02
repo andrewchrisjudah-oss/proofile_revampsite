@@ -49,9 +49,18 @@ test.describe('Proofile revamp', () => {
     await page.goto('/#outcomes');
     const firstLevel = page.locator('.public-level').first();
     await expect(page.locator('.public-level')).toHaveCount(7);
-    await firstLevel.locator('summary').click();
-    await expect(firstLevel.getByRole('heading', { name: 'For Students' })).toBeVisible();
-    await expect(firstLevel).not.toContainText('Go to level');
+    await firstLevel.click();
+    const levelDetails = page.getByRole('dialog', { name: 'Digital ID & Career Framework' });
+    await expect(levelDetails.getByRole('heading', { name: 'For Students' })).toBeVisible();
+    await expect(levelDetails.getByRole('heading', { name: 'For Institutions' })).toBeVisible();
+    await expect(levelDetails).not.toContainText('Go to level');
+    await page.keyboard.press('Escape');
+    await expect(firstLevel).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    const lastLevel = page.getByRole('button', { name: 'Level 7 Career Connect Nationwide Opportunities', exact: true });
+    await expect(lastLevel).toBeFocused();
+    await lastLevel.press('Enter');
+    await expect(page.getByRole('dialog', { name: 'Career Connect Nationwide Opportunities' })).toBeVisible();
   });
 
   test('NCCN testimonials loop and respect pause and reduced motion', async ({ page }) => {

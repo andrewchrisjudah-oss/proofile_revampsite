@@ -382,28 +382,135 @@ const viksitLevelTitles = [
 ];
 
 function renderViksitLevels(sections) {
+  const photos = ['students', 'campus', 'intelligence', 'students', 'educators', 'intelligence', 'companies'];
+  const levels = viksitLevelTitles.flatMap((title, index) => {
+    const records = sections.get(title);
+    return records ? [{ title, number: index + 1, photo: photos[index], records }] : [];
+  });
   const guide = contentElement('div', '', 'public-viksit-guide');
-  const gallery = contentElement('div', '', 'public-campus-gallery');
-  for (const [file, label, alt] of [
-    ['students', 'Students', 'Students collaborating around a table'],
-    ['campus', 'Campus', 'University campus buildings and grounds'],
-    ['intelligence', 'Planning', 'People working together around a table']
-  ]) {
-    const figure = contentElement('figure');
-    figure.append(referenceImage(file, alt), contentElement('figcaption', label));
-    gallery.append(figure);
+  if (!levels.length) return guide;
+
+  const stage = contentElement('div', '', 'viksit-level-stage');
+  const ring = contentElement('div', '', 'viksit-level-ring');
+  stage.append(ring);
+
+  const controls = contentElement('div', '', 'viksit-level-controls');
+  const levelIndex = contentElement('div', '', 'viksit-level-index');
+  levelIndex.setAttribute('role', 'group');
+  levelIndex.setAttribute('aria-label', 'Choose a Viksit Campus level');
+  const status = contentElement('p', '', 'sr-only');
+  status.setAttribute('aria-live', 'polite');
+
+  const panel = contentElement('dialog', '', 'viksit-level-dialog');
+  panel.setAttribute('aria-labelledby', 'viksit-level-dialog-title');
+  const cover = contentElement('div', '', 'viksit-level-cover');
+  const header = contentElement('header', '', 'viksit-level-caption');
+  const label = contentElement('p');
+  const heading = contentElement('h2');
+  heading.id = 'viksit-level-dialog-title';
+  header.append(label, heading);
+  const closeForm = contentElement('form');
+  closeForm.method = 'dialog';
+  const close = contentElement('button', '×', 'viksit-level-close');
+  close.setAttribute('aria-label', 'Close level details');
+  close.autofocus = true;
+  closeForm.append(close);
+  cover.append(header, closeForm);
+  const details = contentElement('div', '', 'public-level-benefits');
+  panel.append(cover, details);
+
+  let position = 0;
+  let active = 0;
+  const angle = 360 / levels.length;
+  const buttons = [];
+  const cards = levels.map((level, index) => {
+    const card = contentElement('button', '', 'public-level');
+    card.type = 'button';
+    card.setAttribute('aria-haspopup', 'dialog');
+    card.style.setProperty('--card-angle', index * angle + 'deg');
+    const photo = referenceImage(level.photo);
+    photo.draggable = false;
+    const caption = contentElement('span', '', 'viksit-level-caption');
+    caption.append(contentElement('span', 'Level ' + level.number), contentElement('strong', level.title));
+    card.append(photo, caption);
+    card.addEventListener('click', event => {
+      if (swiped && event.detail !== 0) return;
+      selectLevel(index);
+      const image = referenceImage(level.photo);
+      image.loading = 'eager';
+      cover.querySelector('img')?.remove();
+      cover.prepend(image);
+      label.textContent = 'Level ' + level.number;
+      heading.textContent = level.title;
+      details.replaceChildren(renderContentRecords(level.records.filter(record => record.type !== 'text')));
+      panel.showModal();
+      panel.scrollTop = 0;
+    });
+    ring.append(card);
+
+    const jump = contentElement('button', String(level.number));
+    jump.type = 'button';
+    jump.setAttribute('aria-label', 'Show level ' + level.number + ': ' + level.title);
+    jump.addEventListener('click', () => selectLevel(index));
+    buttons.push(jump);
+    levelIndex.append(jump);
+    return card;
+  });
+
+  function selectLevel(index) {
+    const count = levels.length;
+    const middle = Math.floor(count / 2);
+    position += (index - active + count + middle) % count - middle;
+    active = (position % count + count) % count;
+    ring.style.setProperty('--ring-angle', -position * angle + 'deg');
+    cards.forEach((card, i) => {
+      const offset = (i - active + count + middle) % count - middle;
+      card.inert = Math.abs(offset) > 1;
+      card.tabIndex = offset === 0 ? 0 : -1;
+      card.classList.toggle('is-active', offset === 0);
+      if (offset === 0) buttons[i].setAttribute('aria-current', 'step');
+      else buttons[i].removeAttribute('aria-current');
+    });
+    status.textContent = 'Level ' + levels[active].number + ' of ' + count + '. ' + levels[active].title;
   }
-  guide.append(gallery);
-  for (const [index, title] of viksitLevelTitles.entries()) {
-    const level = sections.get(title);
-    if (!level) continue;
-    const panel = contentElement('details', '', 'public-level');
-    const summary = contentElement('summary', `Level ${index + 1} · ${title}`);
-    const benefits = contentElement('div', '', 'public-level-benefits');
-    benefits.append(renderContentRecords(level.filter(record => record.type !== 'text')));
-    panel.append(summary, benefits);
-    guide.append(panel);
-  }
+
+  const previous = contentElement('button', '←');
+  previous.type = 'button';
+  previous.setAttribute('aria-label', 'Previous Viksit Campus level');
+  previous.addEventListener('click', () => selectLevel(active - 1));
+  const next = contentElement('button', '→');
+  next.type = 'button';
+  next.setAttribute('aria-label', 'Next Viksit Campus level');
+  next.addEventListener('click', () => selectLevel(active + 1));
+  controls.append(previous, levelIndex, next);
+
+  stage.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    selectLevel(active + (event.key === 'ArrowRight' ? 1 : -1));
+    cards[active].focus({ preventScroll: true });
+  });
+
+  let swipe;
+  let swiped = false;
+  stage.addEventListener('pointerdown', event => {
+    swiped = false;
+    if (event.isPrimary && event.pointerType !== 'mouse') {
+      swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    }
+  });
+  stage.addEventListener('pointercancel', () => { swipe = undefined; });
+  stage.addEventListener('pointerup', event => {
+    if (event.pointerId !== swipe?.id) return;
+    const dx = event.clientX - swipe.x;
+    const dy = event.clientY - swipe.y;
+    swipe = undefined;
+    swiped = Math.abs(dx) >= 35 && Math.abs(dx) > Math.abs(dy);
+    if (swiped) selectLevel(active + (dx > 0 ? -1 : 1));
+  });
+
+  selectLevel(0);
+  guide.append(stage, controls, status, panel);
   return guide;
 }
 
