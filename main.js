@@ -270,9 +270,8 @@ document.querySelectorAll('.reveal').forEach((node) => node.classList.add('is-vi
 
 const campaignSection = document.querySelector('.reference-campaigns');
 const campaignViewport = campaignSection.querySelector('.reference-campaign-viewport');
-const campaignTitle = campaignSection.querySelector('.reference-campaign-title');
-const campaignLabel = campaignTitle.querySelector('.reference-campaign-label');
-const campaignKicker = campaignSection.querySelector('.reference-campaign-kicker');
+const campaignLink = campaignViewport.querySelector('a');
+const campaignBanner = campaignLink.querySelector('img');
 const campaignCount = campaignSection.querySelector('.reference-campaign-count');
 const campaignPlay = campaignSection.querySelector('[data-campaign-play]');
 const campaignArtwork = campaignSection.querySelector('dialog');
@@ -280,14 +279,14 @@ const campaignImage = campaignArtwork.querySelector('img');
 const campaignMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const campaignHover = window.matchMedia('(hover: hover)');
 const campaigns = [
-  ['banner-1.jpeg', 'For students', 'Design your future with Proofile', '#students'],
-  ['banner-2.jpeg', 'For employers', 'Explore ProofiHIRE for employers', '#companies'],
-  ['banner-3-2027.jpeg', 'ProofiHIRE 2027', 'Explore the 2027 hiring initiative', '#companies'],
-  ['banner-4.jpeg', 'For employers', 'Hire beyond the résumé', 'https://www.proofile.in/proofihire#companies'],
-  ['banner-5.jpeg', 'For employers', 'Simplify campus hiring', 'https://www.proofile.in/proofihire#companies'],
-  ['banner-6.jpeg', 'For colleges', 'Build stronger campus placements', 'https://www.proofile.in/proofihire#colleges'],
-  ['banner-7.jpeg', 'For colleges', 'Connect your campus to employers', 'https://www.proofile.in/proofihire#colleges'],
-  ['banner-8.jpeg', 'For event hosts', 'Host your next campus event', 'https://company.proofile.in/']
+  ['banner-1.jpeg', 'Design your future with Proofile', '#students'],
+  ['banner-2.jpeg', 'Explore ProofiHIRE for employers', '#companies'],
+  ['banner-3-2027.jpeg', 'Explore the 2027 hiring initiative', '#companies'],
+  ['banner-4.jpeg', 'Hire beyond the résumé', 'https://www.proofile.in/proofihire#companies'],
+  ['banner-5.jpeg', 'Simplify campus hiring', 'https://www.proofile.in/proofihire#companies'],
+  ['banner-6.jpeg', 'Build stronger campus placements', 'https://www.proofile.in/proofihire#colleges'],
+  ['banner-7.jpeg', 'Connect your campus to employers', 'https://www.proofile.in/proofihire#colleges'],
+  ['banner-8.jpeg', 'Host your next campus event', 'https://company.proofile.in/']
 ];
 let campaignIndex = 0;
 let campaignPlaying = !campaignMotion.matches;
@@ -295,10 +294,11 @@ let campaignInView = false;
 
 function showCampaign(offset) {
   campaignIndex = (campaignIndex + offset + campaigns.length) % campaigns.length;
-  const [, category, title, destination] = campaigns[campaignIndex];
-  campaignKicker.textContent = category;
-  campaignLabel.textContent = title;
-  campaignTitle.href = destination;
+  const [file, title, destination] = campaigns[campaignIndex];
+  campaignViewport.dataset.campaign = campaignIndex;
+  campaignBanner.src = `assets/reference/banners/${file}`;
+  campaignBanner.alt = title;
+  campaignLink.href = destination;
   campaignCount.textContent = `${campaignIndex + 1} / ${campaigns.length}`;
   if (!campaignMotion.matches) campaignViewport.animate([{ opacity: .5 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
 }
@@ -318,9 +318,8 @@ campaignMotion.addEventListener('change', () => {
   }
 });
 campaignSection.querySelector('[data-campaign-artwork]').addEventListener('click', () => {
-  const [file, , title] = campaigns[campaignIndex];
-  campaignImage.src = `assets/reference/banners/${file}`;
-  campaignImage.alt = title;
+  campaignImage.src = campaignBanner.getAttribute('src');
+  campaignImage.alt = campaignBanner.alt;
   campaignArtwork.showModal();
 });
 campaignSection.querySelector('[data-campaign-prev]').addEventListener('click', () => {
