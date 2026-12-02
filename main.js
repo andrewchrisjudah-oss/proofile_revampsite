@@ -526,11 +526,15 @@ function moveAboutPhoto(index, animate = true) {
   if (!aboutViewport || !aboutTrack || !aboutPhotos.length) return;
   aboutIndex = (index + aboutPhotos.length) % aboutPhotos.length;
   const activePhoto = aboutPhotos[aboutIndex];
-  const targetX = (aboutViewport.clientWidth / 2) - activePhoto.offsetLeft - (activePhoto.offsetWidth / 2);
+  const viewportWidth = aboutViewport.clientWidth;
+  const centeredX = (viewportWidth - activePhoto.offsetWidth) / 2 - activePhoto.offsetLeft;
+  const lastX = Math.min(0, viewportWidth - aboutTrack.offsetWidth);
+  const targetX = Math.max(lastX, Math.min(0, centeredX));
   aboutPhotos.forEach((photo, photoIndex) => {
     const active = photoIndex === aboutIndex;
     photo.classList.toggle('is-active', active);
     photo.setAttribute('aria-pressed', String(active));
+    photo.tabIndex = active ? 0 : -1;
   });
   aboutCount.textContent = String(aboutIndex + 1).padStart(2, '0');
   if (window.gsap && animate && !reducedMotion) gsap.to(aboutTrack, { x: targetX, duration: .72, ease: 'power3.inOut', overwrite: 'auto' });

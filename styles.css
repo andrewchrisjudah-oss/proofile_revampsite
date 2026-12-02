@@ -367,8 +367,8 @@ strong, b, .network-stats, .profile-status, .dashboard-stats { font-variant-nume
 .about-reel-heading>span { grid-column: 1 / -1; color: var(--terracotta); font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
 .about-reel-heading h2 { font-family: var(--serif); font-size: 3rem; line-height: 1; font-weight: 400; }
 .about-reel-heading p { max-width: 30rem; color: var(--muted); line-height: 1.5; }
-.about-reel-viewport { margin-top: 3rem; overflow: hidden; }
-.about-reel-track { width: max-content; padding-inline: 50vw; display: flex; align-items: center; gap: .5rem; will-change: transform; }
+.about-reel-viewport { margin-top: 3rem; overflow: clip; }
+.about-reel-track { position: relative; width: max-content; display: flex; align-items: center; gap: .5rem; will-change: transform; }
 .about-photo { position: relative; width: clamp(13rem, 20vw, 19rem); height: 28rem; padding: 0; overflow: hidden; flex: none; border: 0; background: var(--cream); color: var(--ink); text-align: left; opacity: .8; transform: scale(.92); transition: opacity var(--duration-slow) var(--ease-smooth-out), transform var(--duration-slow) var(--ease-smooth-out); will-change: transform, opacity; }
 .about-photo:hover { opacity: 1; transform: scale(.95); }
 .about-photo.is-active { opacity: 1; transform: scale(1); }
@@ -2151,10 +2151,11 @@ strong, b, .network-stats, .profile-status, .dashboard-stats { font-variant-nume
 .page-advisors .advisors-hero .inner-hero { padding-block: 0; }
 .page-advisors .advisor-signal { min-height: 0; padding: 1.75rem; border-radius: .8rem; }
 .page-advisors .advisor-signal strong { font-size: 4.25rem; }
-.page-advisors .about-reel { min-height: 0; padding-block: var(--content-gap) var(--section-space); }
-.page-advisors :is(.about-reel-heading, .about-reel-controls) { width: var(--page-shell); }
+.page-advisors .about-reel { min-height: 0; padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(2rem, 4vw, 3.5rem); }
+.page-advisors :is(.about-reel-heading, .about-reel-viewport, .about-reel-controls) { width: var(--page-shell); }
 .page-advisors .about-reel-heading { gap: .7rem var(--content-gap); }
-.page-advisors .about-reel-viewport { margin-top: var(--content-gap); }
+.page-advisors .about-reel-viewport { margin: 1.25rem auto 0; }
+.page-advisors .about-reel-controls { margin-top: .85rem; }
 .page-advisors .about-photo { width: clamp(15rem, 40vw, 29rem); height: clamp(14rem, 26vw, 21rem); border-radius: .8rem; }
 .page-advisors .about-photo-detail { padding-block: clamp(1rem, 4vw, 3rem); }
 .page-advisors .about-photo-detail figure { height: 100%; min-height: 0; border-radius: .65rem; }
