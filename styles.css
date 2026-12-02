@@ -96,6 +96,8 @@ strong, b, .network-stats, .profile-status, .dashboard-stats { font-variant-nume
 
 .reference-campaign-link:focus-visible { outline-offset: -4px; }
 .reference-campaign-link img { object-fit: cover; }
+.reference-campaign-viewport[data-campaign="0"] { background: var(--cream); }
+.reference-campaign-viewport[data-campaign="0"] img { object-fit: contain; }
 .reference-campaign-viewport[data-campaign="1"] img { object-position: center 20%; }
 .reference-campaign-viewport:is([data-campaign="2"], [data-campaign="3"]) img { object-fit: contain; }
 
