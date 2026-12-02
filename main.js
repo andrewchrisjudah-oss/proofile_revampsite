@@ -31,7 +31,7 @@ function animatePageIn(page) {
     return;
   }
   const primary = page.querySelector('.hero-copy, .inner-hero, .event-copy, .login-heading, .advisor-board-heading');
-  const supporting = page.querySelector('.home-video-stage, .profile-experience, .membership-grid, .outcome-layout, .company-dashboard, .floating-events, .login-options, .advisor-signal, .founder-layout, .advisor-list');
+  const supporting = page.querySelector('.home-video-stage, .profile-experience, .membership-grid, .outcome-layout, .company-dashboard, .event-gallery, .login-options, .advisor-signal, .founder-layout, .advisor-list');
   const sequence = gsap.timeline({ defaults: { ease: 'power3.out' } });
   if (primary) {
     const pieces = gsap.utils.toArray(primary.children).filter((node) => !node.matches('.eyebrow'));
@@ -790,10 +790,27 @@ const eventFormats = {
   community: { word: 'Community', name: 'Campus Community', copy: 'Help students find peers, collaborators and shared momentum.', title: 'Campus<br>Community', date: '02 March · Open meetup' }
 };
 const eventWord = document.getElementById('event-word');
+const eventTrack = document.getElementById('event-cards');
+const eventCards = Array.from(eventTrack.querySelectorAll('[data-event]'));
+const eventCount = document.getElementById('event-gallery-count');
+let selectedEventIndex = 0;
 
 function showEventFormat(key) {
-  const selected = eventFormats[key] || eventFormats.hackathon;
-  document.querySelectorAll('[data-event]').forEach((button) => button.classList.toggle('is-active', button.dataset.event === key));
+  const selected = eventFormats[key];
+  const count = eventCards.length;
+  const half = Math.floor(count / 2);
+  selectedEventIndex = eventCards.findIndex((card) => card.dataset.event === key);
+  eventCards.forEach((card, index) => {
+    const offset = (index - selectedEventIndex + count + half) % count - half;
+    const isActive = offset === 0;
+    // Move a wrapping card behind the deck without animating it through the center.
+    card.classList.toggle('is-wrapping', Math.abs(offset - Number(card.dataset.offset)) > half);
+    card.dataset.offset = offset;
+    card.classList.toggle('is-active', isActive);
+    card.setAttribute('aria-pressed', String(isActive));
+    card.tabIndex = isActive ? 0 : -1;
+  });
+  eventCount.textContent = (selectedEventIndex + 1) + ' / ' + count;
   eventWord.textContent = selected.word;
   eventWord.classList.remove('word-animate');
   void eventWord.offsetWidth;
@@ -803,7 +820,44 @@ function showEventFormat(key) {
   document.getElementById('preview-title').innerHTML = selected.title;
   document.getElementById('preview-date').textContent = selected.date;
 }
-document.querySelectorAll('[data-event]').forEach((button) => button.addEventListener('click', () => showEventFormat(button.dataset.event)));
+function stepEventGallery(direction) {
+  const count = eventCards.length;
+  const index = (selectedEventIndex + direction + count) % count;
+  showEventFormat(eventCards[index].dataset.event);
+}
+
+document.querySelectorAll('[data-event-step]').forEach((button) => {
+  button.addEventListener('click', () => stepEventGallery(Number(button.dataset.eventStep)));
+});
+
+let swipeStart;
+let didSwipe = false;
+eventTrack.addEventListener('pointerdown', (event) => {
+  didSwipe = false;
+  if (event.pointerType === 'touch' && event.isPrimary) {
+    swipeStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  }
+});
+eventTrack.addEventListener('pointercancel', () => { swipeStart = undefined; });
+eventTrack.addEventListener('pointerup', (event) => {
+  if (swipeStart?.id !== event.pointerId) return;
+  const horizontal = event.clientX - swipeStart.x;
+  const vertical = event.clientY - swipeStart.y;
+  swipeStart = undefined;
+  didSwipe = Math.abs(horizontal) >= 36 && Math.abs(horizontal) > Math.abs(vertical);
+  if (didSwipe) stepEventGallery(horizontal > 0 ? -1 : 1);
+});
+eventTrack.addEventListener('click', (event) => {
+  const card = event.target.closest('[data-event]');
+  if (!card || (didSwipe && event.detail !== 0)) return;
+  showEventFormat(card.dataset.event);
+});
+eventTrack.addEventListener('keydown', (event) => {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  event.preventDefault();
+  stepEventGallery(event.key === 'ArrowRight' ? 1 : -1);
+  eventCards[selectedEventIndex].focus({ preventScroll: true });
+});
 
 const eventWords = ['Campus', 'Career', 'Student', 'National'];
 let eventWordIndex = 0;

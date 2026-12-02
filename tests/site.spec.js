@@ -206,6 +206,49 @@ test.describe('Proofile revamp', () => {
     expect(consoleErrors).toEqual([]);
   });
 
+  test('event gallery wraps, responds to swipe and keeps the event preview in sync', async ({ browser }) => {
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: 'reduce'
+    });
+
+    try {
+      await page.goto('/#events');
+      const activeCard = page.locator('#event-cards [aria-pressed="true"]');
+      const gallery = page.locator('.event-gallery');
+      await gallery.scrollIntoViewIfNeeded();
+      await expect(activeCard).toHaveAttribute('data-event', 'hackathon');
+      await expect(activeCard).toHaveCSS('transition-property', 'none');
+      await page.getByRole('button', { name: 'Previous event format' }).click();
+      await expect(activeCard).toHaveAttribute('data-event', 'community');
+      await activeCard.focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(activeCard).toHaveAttribute('data-event', 'hackathon');
+      await expect(activeCard).toBeFocused();
+
+      const card = await activeCard.boundingBox();
+      const session = await page.context().newCDPSession(page);
+      const x = Math.round(card.x + card.width / 2);
+      const y = Math.round(card.y + card.height / 2);
+      for (const [type, touchPoints] of [
+        ['touchStart', [{ x, y }]],
+        ['touchMove', [{ x: x - 80, y }]],
+        ['touchEnd', []]
+      ]) {
+        await session.send('Input.dispatchTouchEvent', { type, touchPoints });
+      }
+
+      await expect(activeCard).toHaveAttribute('data-event', 'career');
+      await expect(page.locator('#selected-event')).toHaveText('Career Connect');
+      await expect(page.locator('#preview-date')).toHaveText('24 January · Your campus');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    } finally {
+      await page.close();
+    }
+  });
+
   test('mobile menu, viewport fit and touch path', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');

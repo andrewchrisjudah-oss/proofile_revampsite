@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=square-campaign-1">
+  <link rel="stylesheet" href="styles.css?v=event-gallery-1">
   <link rel="stylesheet" href="support-chat.css">
 </head>
 <body>
@@ -453,12 +453,19 @@
     <section class="page page-events" data-page="events" aria-labelledby="event-title" hidden>
       <div class="event-hero">
         <div class="event-grid" aria-hidden="true"></div><div class="event-orbit one" aria-hidden="true"></div><div class="event-orbit two" aria-hidden="true"></div>
-        <div class="floating-events" aria-label="Choose an event format">
-          <button class="event-card card-one is-active" type="button" data-event="hackathon"><span class="event-poster poster-navy"><small>NCCN × CAMPUS</small><b>BUILD<br>WHAT'S<br>NEXT</b></span><strong>Hack the Future</strong><small>18–19 Dec</small></button>
-          <button class="event-card card-two" type="button" data-event="career"><span class="event-poster poster-mint"><small>MEET TALENT</small><b>CAREER<br>CONNECT</b></span><strong>Career Connect</strong><small>24 Jan</small></button>
-          <button class="event-card card-three" type="button" data-event="showcase"><span class="event-poster poster-stone"><small>STUDENT WORK</small><b>SHOW<br>YOUR<br>WORK</b></span><strong>Student Showcase</strong><small>08 Feb</small></button>
-          <button class="event-card card-four" type="button" data-event="masterclass"><span class="event-poster poster-green"><small>INDUSTRY LED</small><b>LEARN<br>FROM<br>DOERS</b></span><strong>Industry Masterclass</strong><small>15 Feb</small></button>
-          <button class="event-card card-five" type="button" data-event="community"><span class="event-poster poster-gold"><small>COMMUNITY</small><b>FIND YOUR<br>PEOPLE</b></span><strong>Campus Community</strong><small>02 Mar</small></button>
+        <div class="event-gallery" role="group" aria-label="Choose an event format">
+          <div class="floating-events" id="event-cards">
+            <button class="event-card is-active" type="button" data-offset="0" aria-pressed="true" tabindex="0" data-event="hackathon"><span class="event-poster poster-navy"><small>NCCN × CAMPUS</small><b>BUILD<br>WHAT'S<br>NEXT</b></span><strong>Hack the Future</strong><small>18–19 Dec</small></button>
+            <button class="event-card" type="button" data-offset="1" aria-pressed="false" tabindex="-1" data-event="career"><span class="event-poster poster-mint"><small>MEET TALENT</small><b>CAREER<br>CONNECT</b></span><strong>Career Connect</strong><small>24 Jan</small></button>
+            <button class="event-card" type="button" data-offset="2" aria-pressed="false" tabindex="-1" data-event="showcase"><span class="event-poster poster-stone"><small>STUDENT WORK</small><b>SHOW<br>YOUR<br>WORK</b></span><strong>Student Showcase</strong><small>08 Feb</small></button>
+            <button class="event-card" type="button" data-offset="-2" aria-pressed="false" tabindex="-1" data-event="masterclass"><span class="event-poster poster-green"><small>INDUSTRY LED</small><b>LEARN<br>FROM<br>DOERS</b></span><strong>Industry Masterclass</strong><small>15 Feb</small></button>
+            <button class="event-card" type="button" data-offset="-1" aria-pressed="false" tabindex="-1" data-event="community"><span class="event-poster poster-gold"><small>COMMUNITY</small><b>FIND YOUR<br>PEOPLE</b></span><strong>Campus Community</strong><small>02 Mar</small></button>
+          </div>
+          <div class="event-gallery-controls">
+            <button type="button" data-event-step="-1" aria-label="Previous event format" aria-controls="event-cards">←</button>
+            <span id="event-gallery-count" aria-hidden="true">1 / 5</span>
+            <button type="button" data-event-step="1" aria-label="Next event format" aria-controls="event-cards">→</button>
+          </div>
         </div>
         <div class="event-copy reveal"><p class="eyebrow centered"><span></span>NCCN events</p><h1 id="event-title"><em id="event-word">Campus</em><br>events start here.</h1><p>Host career fairs, hackathons, showcases and communities that connect your campus to a national network.</p><div class="hero-actions centered-actions"><a class="button button-primary" href="https://company.proofile.in/">Host your event now</a><button class="text-link" type="button" data-scroll-flow>See how it works</button></div><div class="event-selection" aria-live="polite"><span>Selected format</span><strong id="selected-event">Hack the Future</strong><p id="selected-event-copy">Build fast, mentor deeply and spotlight student problem-solvers.</p></div></div>
         <div class="event-rail" aria-hidden="true"><span>Create</span><i></i><span>Invite</span><i></i><span>Host</span><i></i><span>Measure</span></div>
@@ -511,7 +518,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-  <script src="main.js?v=wide-campaign-1"></script>
+  <script src="main.js?v=event-gallery-1"></script>
   <script src="public-content.js?v=testimonial-loop-1" defer></script>
   <div class="support-chat" data-support-chat hidden>
     <button class="support-launcher" type="button" aria-expanded="false" aria-controls="support-panel" aria-haspopup="dialog">
