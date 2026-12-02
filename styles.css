@@ -1154,41 +1154,115 @@ strong, b, .network-stats, .profile-status, .dashboard-stats { font-variant-nume
   .profile-snapshot-slide:is(.is-current, .is-leaving) img { animation: none; }
 }
 
-.public-card-grid, .public-quote-grid {
+.public-card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
   gap: 1rem;
   margin-block: 1.5rem;
 }
 
-.public-card-grid:has(> :nth-child(4):last-child),
-.public-quote-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
+.public-card-grid:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-.public-card, .public-quote {
+.public-card {
   margin: 0;
   padding: clamp(1.25rem, 3vw, 2rem);
   background: var(--soft-olive);
   border-radius: 1rem;
 }
 
-.public-card:nth-child(even), .public-quote:nth-child(even) {
-  background: var(--paper);
-  border: 1px solid var(--line-light);
+.public-card:nth-child(even) { background: var(--paper); border: 1px solid var(--line-light); }
+
+.public-content-topic:has(.public-quote-carousel) > h2,
+.public-content-copy:has(.public-quote-carousel) > p { margin-inline: auto; text-align: center; }
+
+.public-content-copy:has(.public-quote-carousel) > p::after {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 2px;
+  margin: .85rem auto 1.15rem;
+  border-radius: 2px;
+  background: var(--clementine);
 }
 
-.public-quote { display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; }
-.public-quote blockquote { margin: 0; }
-.public-quote figcaption { display: flex; align-items: center; gap: .75rem; }
-.public-quote-credit { display: grid; gap: .2rem; }
-.public-quote-portrait { width: 3.25rem; height: 3.25rem; flex: none; border-radius: 50%; object-fit: cover; object-position: center 32%; }
-.public-quote figcaption span { color: var(--muted); font-size: .9rem; }
+.public-quote-viewport {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.public-quote-track {
+  --quote-gap: 1rem;
+  display: flex;
+  width: max-content;
+  animation: company-conveyor 60s linear infinite paused;
+}
+
+.public-quote-carousel.is-in-view:not(.is-paused) .public-quote-track { animation-play-state: running; }
+.public-quote-carousel.is-in-view .public-quote-track { will-change: transform; }
+.public-quote-carousel .public-quote-viewport:focus-visible .public-quote-track { animation-play-state: paused; }
+
+@media (hover: hover) {
+  .public-quote-carousel .public-quote-viewport:hover .public-quote-track { animation-play-state: paused; }
+}
+
+.public-quote-group { display: flex; gap: var(--quote-gap); padding: .2rem var(--quote-gap) .2rem 0; }
+
+.public-quote {
+  flex: 0 0 22.5rem;
+  width: 22.5rem;
+  min-height: 19rem;
+  margin: 0;
+  padding: clamp(1.1rem, 2.6vw, 1.75rem);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line-light);
+  border-radius: 1rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.public-quote.is-college-quote { background: var(--olive); color: var(--cream); }
+.public-quote-label { color: var(--terracotta); font-size: .72rem; font-weight: 600; letter-spacing: .055em; text-transform: uppercase; }
+.is-college-quote .public-quote-label { color: var(--cream); }
+.public-quote-mark { margin-top: .65rem; color: var(--terracotta); font: 400 3.5rem/.65 var(--serif); opacity: .65; }
+.is-college-quote .public-quote-mark { color: var(--oat); }
+.public-quote blockquote { margin: .45rem 0 .9rem; font-size: .94rem; line-height: 1.55; }
+.public-quote figcaption { display: flex; align-items: center; gap: .7rem; margin-top: auto; padding-top: .85rem; border-top: 1px solid var(--line-light); }
+.is-college-quote figcaption { border-color: var(--line-dark); }
+.public-quote-credit { display: grid; min-width: 0; gap: .15rem; font-size: .9rem; }
+.public-quote-portrait { width: 2.65rem; height: 2.65rem; flex: none; border-radius: 50%; object-fit: cover; object-position: center 32%; }
+.public-quote figcaption span { color: var(--muted); font-size: .78rem; line-height: 1.4; }
+.is-college-quote figcaption span { color: var(--cream); }
+
+.public-quote-toggle {
+  display: block;
+  min-height: 44px;
+  margin: .6rem auto 0;
+  padding: .45rem .8rem;
+  border: 1px solid var(--line-light);
+  border-radius: .5rem;
+  color: var(--olive);
+  background: var(--paper);
+  font-size: .85rem;
+}
+
+.public-quote-toggle:hover { border-color: var(--olive); }
 
 @media (max-width: 700px) {
   .public-content-topic,
-  .public-card-grid:has(> :nth-child(4):last-child),
-  .public-quote-grid { grid-template-columns: 1fr; }
+  .public-card-grid:has(> :nth-child(4):last-child) { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .public-quote-track { --quote-gap: .875rem; animation-duration: 48s; }
+  .public-quote { flex-basis: min(17.5rem, 84vw); width: min(17.5rem, 84vw); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-quote-viewport { overflow-x: auto; mask-image: none; scroll-snap-type: x proximity; }
+  .public-quote-track { animation: none !important; will-change: auto !important; }
+  .public-quote-group[aria-hidden="true"], .public-quote-toggle { display: none; }
+  .public-quote { scroll-snap-align: start; }
 }
 
 .viksit-hero {

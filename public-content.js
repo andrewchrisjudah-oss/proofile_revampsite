@@ -283,9 +283,17 @@ function renderTestimonials(records) {
     record => record.type === 'paragraph'
   );
   const fragment = renderContentRecords([intro]);
-  const grid = contentElement('div', '', 'public-quote-grid');
+  const carousel = contentElement('div', '', 'public-quote-carousel');
+  const viewport = contentElement('div', '', 'public-quote-viewport');
+  const track = contentElement('div', '', 'public-quote-track');
+  const cards = contentElement('div', '', 'public-quote-group');
   for (const [quote, author, ...credit] of groups) {
     const card = contentElement('figure', '', 'public-quote');
+    const isCollege = credit.length > 1;
+    card.classList.toggle('is-college-quote', isCollege);
+    const label = contentElement('p', isCollege ? 'College testimonial' : 'Student testimonial', 'public-quote-label');
+    const mark = contentElement('span', '“', 'public-quote-mark');
+    mark.setAttribute('aria-hidden', 'true');
     const attribution = contentElement('figcaption');
     if (author) {
       const name = author.text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
@@ -297,10 +305,28 @@ function renderTestimonials(records) {
       if (credit.length) attributionCopy.append(contentElement('span', credit.map(record => record.text).join(' · ')));
       attribution.append(portrait, attributionCopy);
     }
-    card.append(contentElement('blockquote', quote.text), attribution);
-    grid.append(card);
+    card.append(label, mark, contentElement('blockquote', quote.text), attribution);
+    cards.append(card);
   }
-  fragment.append(grid);
+  const duplicate = cards.cloneNode(true);
+  duplicate.setAttribute('aria-hidden', 'true');
+  duplicate.inert = true;
+  track.append(cards, duplicate);
+  viewport.append(track);
+  viewport.tabIndex = 0;
+  viewport.setAttribute('role', 'region');
+  viewport.setAttribute('aria-label', 'Student and college testimonials');
+  const toggle = contentElement('button', 'Pause testimonials', 'public-quote-toggle');
+  toggle.type = 'button';
+  toggle.addEventListener('click', () => {
+    const paused = carousel.classList.toggle('is-paused');
+    toggle.textContent = paused ? 'Resume testimonials' : 'Pause testimonials';
+  });
+  carousel.append(viewport, toggle);
+  new IntersectionObserver(([entry]) => {
+    carousel.classList.toggle('is-in-view', entry.isIntersecting);
+  }).observe(viewport);
+  fragment.append(carousel);
   return fragment;
 }
 

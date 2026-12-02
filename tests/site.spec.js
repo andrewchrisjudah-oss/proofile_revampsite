@@ -54,6 +54,29 @@ test.describe('Proofile revamp', () => {
     await expect(firstLevel).not.toContainText('Go to level');
   });
 
+  test('NCCN testimonials loop and respect pause and reduced motion', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/#nccn');
+    const ticker = page.locator('.public-quote-carousel');
+    const track = ticker.locator('.public-quote-track');
+    const viewport = ticker.getByRole('region', { name: 'Student and college testimonials' });
+    await expect(track).toHaveCSS('animation-play-state', 'paused');
+    await viewport.scrollIntoViewIfNeeded();
+    await expect(track).toHaveCSS('animation-duration', '60s');
+    await expect(track).toHaveCSS('animation-play-state', 'running');
+    await expect(track.locator('.public-quote-group[aria-hidden="true"]')).toHaveAttribute('inert', '');
+    await viewport.hover();
+    await expect(track).toHaveCSS('animation-play-state', 'paused');
+    await ticker.getByRole('button', { name: 'Pause testimonials' }).click();
+    await expect(track).toHaveCSS('animation-play-state', 'paused');
+    await ticker.getByRole('button', { name: 'Resume testimonials' }).click();
+    await expect(track).toHaveCSS('animation-play-state', 'running');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(track).toHaveCSS('animation-name', 'none');
+    await expect(track.locator('.public-quote-group[aria-hidden="true"]')).toBeHidden();
+    await expect(viewport).toHaveCSS('overflow-x', 'auto');
+  });
+
   test('featured profiles autoplay, wrap and open their live pages', async ({ page }) => {
     await page.goto('/#companies');
     const carousel = page.getByRole('region', { name: 'Featured student profiles' });
