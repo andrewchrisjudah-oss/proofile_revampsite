@@ -279,7 +279,7 @@ const campaignImage = campaignArtwork.querySelector('img');
 const campaignMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const campaignHover = window.matchMedia('(hover: hover)');
 const campaigns = [
-  ['design-your-future.webp', 'Design your future with Proofile', '#students'],
+  ['design-your-future.webp?v=2', 'Design your future with Proofile', '#students'],
   ['banner-2.jpeg', 'Explore ProofiHIRE for employers', '#companies'],
   ['banner-3-2027.jpeg', 'Explore the 2027 hiring initiative', '#companies'],
   ['banner-4.jpeg', 'Hire beyond the résumé', 'https://www.proofile.in/proofihire#companies'],
