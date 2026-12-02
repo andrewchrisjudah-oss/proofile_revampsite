@@ -13,6 +13,7 @@ let activePage = 'nccn';
 let studentIntroTimeline;
 let aboutIntroTimeline;
 let nccnScrollMedia;
+let advisorScrollMedia;
 
 if (window.gsap && window.ScrollTrigger) {
   gsap.registerPlugin(ScrollTrigger);
@@ -107,6 +108,57 @@ function animateAboutHero(page) {
     .fromTo(controls, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .42 }, .68);
 }
 
+function startAdvisorScroll() {
+  if (!window.gsap || !window.ScrollTrigger || advisorScrollMedia) return;
+  const gallery = document.querySelector('.advisor-gallery');
+  const orbitPlane = gallery.querySelector('.advisor-orbit-plane');
+  const portraits = gallery.querySelectorAll('.advisor-portrait');
+  const progressBar = gallery.querySelector('.advisor-scroll-progress span');
+  const header = document.querySelector('.site-header');
+  advisorScrollMedia = gsap.matchMedia(gallery);
+  advisorScrollMedia.add({
+    wide: '(min-width: 900px) and (min-height: 740px) and (hover: hover)',
+    motion: '(prefers-reduced-motion: no-preference)'
+  }, ({ conditions }) => {
+    if (!conditions.wide || !conditions.motion) return;
+    gallery.classList.add('is-scroll-driven');
+    const timeline = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: {
+        id: 'advisor-scroll',
+        trigger: gallery,
+        pin: true,
+        start: () => {
+          const top = gallery.getBoundingClientRect().top + window.scrollY;
+          const belowHeader = top - header.offsetHeight - 16;
+          // Keep enough room to release the pin before the footer on tall screens.
+          return Math.max(0, Math.min(belowHeader, ScrollTrigger.maxScroll(window) - 96));
+        },
+        end: '+=360',
+        scrub: .65,
+        snap: {
+          snapTo: 'labels',
+          inertia: false,
+          directional: false,
+          duration: { min: .15, max: .32 },
+          delay: .18,
+          ease: 'power2.inOut'
+        }
+      }
+    });
+    timeline
+      .addLabel('approach', 0)
+      .fromTo(orbitPlane, { rotation: -16, scale: .82, x: -24 }, { rotation: 12, scale: 1.13, x: 16, duration: .52 }, 'approach')
+      .fromTo(portraits, { rotation: -2, scale: .93, y: 12 }, { rotation: 1.5, scale: 1.07, y: -8, duration: .52 }, 'approach')
+      .addLabel('align', .52)
+      .to(orbitPlane, { rotation: 0, scale: 1, x: 0, duration: .48 }, 'align')
+      .to(portraits, { rotation: 0, scale: 1, y: 0, duration: .48 }, 'align')
+      .fromTo(progressBar, { scaleX: 0 }, { scaleX: 1, duration: 1 }, 'approach')
+      .addLabel('settle', 1);
+    return () => gallery.classList.remove('is-scroll-driven');
+  });
+}
+
 function animateStudentHero(page) {
   const hero = page.querySelector('.student-hero');
   const curtain = hero?.querySelector('.student-intro-curtain');
@@ -163,6 +215,10 @@ function showPage(name, scroll = true) {
     nccnScrollMedia.revert();
     nccnScrollMedia = undefined;
   }
+  if (nextPage !== 'advisors' && advisorScrollMedia) {
+    advisorScrollMedia.revert();
+    advisorScrollMedia = undefined;
+  }
   pages.forEach((page) => {
     const active = page.dataset.page === nextPage;
     page.hidden = !active;
@@ -184,6 +240,7 @@ function showPage(name, scroll = true) {
   animatePageIn(pages.find((page) => page.dataset.page === nextPage));
   if (scroll) window.scrollTo({ top: 0, behavior: reducedMotion || nextPage === 'nccn' ? 'instant' : 'smooth' });
   if (nextPage === 'nccn') startNccnScroll();
+  if (nextPage === 'advisors') startAdvisorScroll();
 }
 
 function syncRoute() {
@@ -453,12 +510,13 @@ advisorSpace.addEventListener('pointercancel', () => { advisorTouch = undefined;
 
 if (window.gsap) {
   const orbits = advisorSpace.querySelector('.advisor-orbits');
+  const rings = orbits.querySelectorAll('i');
   let orbitEntrance;
   const advisorSceneObserver = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
     advisorSceneObserver.disconnect();
     if (advisorMotion.matches) {
-      orbitEntrance = gsap.fromTo(orbits.children, { opacity: 0, scale: .84 }, {
+      orbitEntrance = gsap.fromTo(rings, { opacity: 0, scale: .84 }, {
         opacity: .38, scale: 1, duration: 1.05, stagger: .12,
         ease: 'power2.out', clearProps: 'opacity,transform'
       });

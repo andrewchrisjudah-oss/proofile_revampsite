@@ -211,6 +211,29 @@ test.describe('Proofile revamp', () => {
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
   });
 
+  test('advisor gallery snaps and releases before the end of the page', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 940 });
+    await page.goto('/#advisor-board');
+    const gallery = page.locator('.advisor-gallery');
+    await expect(gallery).toHaveClass(/is-scroll-driven/);
+    await page.evaluate(() => {
+      const trigger = ScrollTrigger.getById('advisor-scroll');
+      window.scrollTo({ top: trigger.start + 155, behavior: 'instant' });
+    });
+    await expect.poll(() => page.evaluate(() =>
+      Math.round(ScrollTrigger.getById('advisor-scroll').animation.progress() * 100)
+    )).toBe(52);
+    await expect(gallery).toHaveCSS('position', 'fixed');
+    await page.evaluate(() => window.scrollTo({
+      top: ScrollTrigger.getById('advisor-scroll').end + 80,
+      behavior: 'instant'
+    }));
+    await expect(gallery).not.toHaveCSS('position', 'fixed');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(gallery).not.toHaveClass(/is-scroll-driven/);
+    await expect(gallery.locator('.advisor-controls')).toBeVisible();
+  });
+
   test('reduced motion stops nonessential loops', async ({ browser }) => {
     const context = await browser.newContext({
       viewport: { width: 1440, height: 900 },

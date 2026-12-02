@@ -1340,6 +1340,11 @@ strong, b, .network-stats, .profile-status, .dashboard-stats { font-variant-nume
   transform: rotate(-18deg) scaleY(.72);
 }
 
+.advisor-orbit-plane { position: absolute; inset: 0; }
+.advisor-scroll-progress { height: 2px; margin-top: .75rem; overflow: hidden; border-radius: 2px; background: var(--soft-olive); }
+.advisor-scroll-progress span { display: block; height: 100%; background: var(--terracotta); transform-origin: left; }
+.advisor-gallery:not(.is-scroll-driven) .advisor-scroll-progress { display: none; }
+
 .advisor-orbits i:nth-child(2) { transform: rotate(24deg) scaleY(.85); border-color: var(--oat); }
 .advisor-orbits i:nth-child(3) { transform: rotate(-38deg); border-color: var(--clementine); }
 

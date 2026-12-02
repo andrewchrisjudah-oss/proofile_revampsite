@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=advisor-space-1">
+  <link rel="stylesheet" href="styles.css?v=advisor-scroll-1">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -391,25 +391,28 @@
 
       <section class="advisor-board section-shell" id="advisor-board" aria-labelledby="board-title">
         <div class="advisor-board-heading reveal"><span>Our advisory council</span><h2 id="board-title" tabindex="-1">The people helping<br>Proofile see further.</h2><p>A council of academic, scientific, entrepreneurial and industry leaders shaping the platform’s direction.</p></div>
-        <div class="advisor-space" data-advisor-space>
-          <div class="advisor-orbits" aria-hidden="true"><i></i><i></i><i></i></div>
-          <div class="advisor-list" id="advisor-profiles">
-          <article class="reveal"><img class="advisor-portrait" src="assets/reference/sadagopan.webp" alt="" loading="lazy" decoding="async"><div class="advisor-identity"><small>Founder Director · IIIT Bangalore</small><h3>Prof. Dr. S. Sadagopan</h3></div><p>A pioneer of Indian higher education in computing and information technology, with decades of contribution to research, policy and academia.</p></article>
-          <article class="reveal"><img class="advisor-portrait" src="assets/reference/selvamurthy.webp" alt="" loading="lazy" decoding="async"><div class="advisor-identity"><small>Director General · Amity Directorate of Science and Innovation</small><h3>Dr. W. Selvamurthy</h3></div><p>A globally recognised life sciences leader and former DRDO scientist bringing deep research, defence innovation and academic experience.</p></article>
-          <article class="reveal"><img class="advisor-portrait" src="assets/reference/madan-padaki.webp" alt="" loading="lazy" decoding="async"><div class="advisor-identity"><small>Cofounder and Director · Sylvant Advisors</small><h3>Dr. Madan Padaki</h3></div><p>A serial entrepreneur and ecosystem builder who has championed mass entrepreneurship, skilling and rural enterprise across India.</p></article>
-          <article class="reveal"><img class="advisor-portrait" src="assets/reference/sridhara.webp" alt="" loading="lazy" decoding="async"><div class="advisor-identity"><small>Vice Chancellor · Adichunchanagiri University</small><h3>Dr. Sridhara</h3></div><p>An academic leader focused on research, student innovation and multidisciplinary learning across Karnataka.</p></article>
-          <article class="reveal"><img class="advisor-portrait" src="assets/reference/chandrakanth.webp" alt="" loading="lazy" decoding="async"><div class="advisor-identity"><small>Founder and Chairman · Pairee Group</small><h3>Chandrakanth</h3></div><p>An entrepreneur, ICF certified coach and Vice President of the Indo-American Chamber of Commerce for South India.</p></article>
-          <article class="reveal"><img class="advisor-portrait" src="assets/reference/sukumar-rangachari.webp" alt="" loading="lazy" decoding="async"><div class="advisor-identity"><small>Mentor · IIM Bangalore NSRCEL</small><h3>Sukumar Rangachari</h3></div><p>A veteran mentor helping early stage founders sharpen their thesis, business model and path to market.</p></article>
+        <div class="advisor-gallery">
+          <div class="advisor-space" data-advisor-space>
+            <div class="advisor-orbits" aria-hidden="true"><div class="advisor-orbit-plane"><i></i><i></i><i></i></div></div>
+            <div class="advisor-list" id="advisor-profiles">
+            <article class="reveal"><img class="advisor-portrait" src="assets/reference/sadagopan.webp" alt="" loading="lazy" decoding="async"><div class="advisor-identity"><small>Founder Director · IIIT Bangalore</small><h3>Prof. Dr. S. Sadagopan</h3></div><p>A pioneer of Indian higher education in computing and information technology, with decades of contribution to research, policy and academia.</p></article>
+            <article class="reveal"><img class="advisor-portrait" src="assets/reference/selvamurthy.webp" alt="" loading="lazy" decoding="async"><div class="advisor-identity"><small>Director General · Amity Directorate of Science and Innovation</small><h3>Dr. W. Selvamurthy</h3></div><p>A globally recognised life sciences leader and former DRDO scientist bringing deep research, defence innovation and academic experience.</p></article>
+            <article class="reveal"><img class="advisor-portrait" src="assets/reference/madan-padaki.webp" alt="" loading="lazy" decoding="async"><div class="advisor-identity"><small>Cofounder and Director · Sylvant Advisors</small><h3>Dr. Madan Padaki</h3></div><p>A serial entrepreneur and ecosystem builder who has championed mass entrepreneurship, skilling and rural enterprise across India.</p></article>
+            <article class="reveal"><img class="advisor-portrait" src="assets/reference/sridhara.webp" alt="" loading="lazy" decoding="async"><div class="advisor-identity"><small>Vice Chancellor · Adichunchanagiri University</small><h3>Dr. Sridhara</h3></div><p>An academic leader focused on research, student innovation and multidisciplinary learning across Karnataka.</p></article>
+            <article class="reveal"><img class="advisor-portrait" src="assets/reference/chandrakanth.webp" alt="" loading="lazy" decoding="async"><div class="advisor-identity"><small>Founder and Chairman · Pairee Group</small><h3>Chandrakanth</h3></div><p>An entrepreneur, ICF certified coach and Vice President of the Indo-American Chamber of Commerce for South India.</p></article>
+            <article class="reveal"><img class="advisor-portrait" src="assets/reference/sukumar-rangachari.webp" alt="" loading="lazy" decoding="async"><div class="advisor-identity"><small>Mentor · IIM Bangalore NSRCEL</small><h3>Sukumar Rangachari</h3></div><p>A veteran mentor helping early stage founders sharpen their thesis, business model and path to market.</p></article>
+            </div>
           </div>
-        </div>
-        <div class="advisor-controls" hidden>
-          <div class="advisor-selectors" role="group" aria-label="Choose an advisor"></div>
-          <div class="advisor-arrows">
-            <button type="button" data-advisor-step="-1" aria-label="Previous advisor" aria-controls="advisor-profiles">←</button>
-            <span class="advisor-count" aria-hidden="true"></span>
-            <button type="button" data-advisor-step="1" aria-label="Next advisor" aria-controls="advisor-profiles">→</button>
+          <div class="advisor-controls" hidden>
+            <div class="advisor-selectors" role="group" aria-label="Choose an advisor"></div>
+            <div class="advisor-arrows">
+              <button type="button" data-advisor-step="-1" aria-label="Previous advisor" aria-controls="advisor-profiles">←</button>
+              <span class="advisor-count" aria-hidden="true"></span>
+              <button type="button" data-advisor-step="1" aria-label="Next advisor" aria-controls="advisor-profiles">→</button>
+            </div>
+            <span class="sr-only advisor-announcement" role="status"></span>
           </div>
-          <span class="sr-only advisor-announcement" role="status"></span>
+          <div class="advisor-scroll-progress" aria-hidden="true"><span></span></div>
         </div>
       </section>
     </section>
@@ -499,7 +502,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-  <script src="main.js?v=advisor-space-1"></script>
+  <script src="main.js?v=advisor-scroll-1"></script>
   <script src="public-content.js?v=advisors-cleanup-1" defer></script>
 </body>
 </html>
