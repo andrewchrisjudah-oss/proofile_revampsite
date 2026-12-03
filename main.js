@@ -5,17 +5,8 @@ const primaryNav = document.querySelector('.primary-nav');
 const navDropdown = document.querySelector('.nav-dropdown');
 const menuToggle = document.querySelector('.menu-toggle');
 const homeProfileVideo = document.getElementById('home-profile-video');
-const homePreviewToggle = document.querySelector('.home-preview-toggle');
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 let reducedMotion = motionPreference.matches;
-const playHomePreview = new URLSearchParams(window.location.search).get('play-video') === '1';
-const homePreviewStorageKey = 'proofile-home-preview';
-let homePreviewChoice;
-try {
-  homePreviewChoice = sessionStorage.getItem(homePreviewStorageKey);
-} catch {
-  // Playback is still controllable when storage is unavailable.
-}
 
 const allowedPages = ['nccn', 'students', 'campuses', 'outcomes', 'companies', 'events', 'advisors', 'login'];
 const anchorPages = new Map([['advisor-board', 'advisors'], ['company-logos', 'companies'], ['student-ai', 'students']]);
@@ -28,6 +19,7 @@ let aboutIntroTimeline;
 let nccnScrollMedia;
 let advisorScrollMedia;
 let studentScrollMedia;
+let companyScrollMedia;
 
 if (window.gsap && window.ScrollTrigger) {
   gsap.registerPlugin(ScrollTrigger);
@@ -36,12 +28,13 @@ if (window.gsap && window.ScrollTrigger) {
 
 function animatePageIn(page) {
   if (!window.gsap || reducedMotion || !page) return;
+  if (page.dataset.page === 'companies') return;
   if (page.dataset.page === 'students') {
     animateStudentHero(page);
     return;
   }
   const primary = page.querySelector('.hero-copy, .inner-hero, .event-copy, .login-heading, .advisor-board-heading');
-  const supporting = page.querySelector('.home-video-stage, .profile-experience, .membership-grid, .outcome-layout, .company-dashboard, .event-gallery, .login-options, .advisor-signal, .founder-layout, .advisor-list');
+  const supporting = page.querySelector('.home-video-stage, .profile-experience, .membership-grid, .outcome-layout, .event-gallery, .login-options, .advisor-signal, .founder-layout, .advisor-list');
   pageIntroTimeline = gsap.timeline({
     defaults: { ease: 'power3.out' },
     onComplete: () => { pageIntroTimeline = null; }
@@ -49,10 +42,10 @@ function animatePageIn(page) {
   const sequence = pageIntroTimeline;
   if (primary) {
     const pieces = gsap.utils.toArray(primary.children).filter((node) => !node.matches('.eyebrow'));
-    sequence.fromTo(pieces, { autoAlpha: .38, y: 12 }, { autoAlpha: 1, y: 0, duration: .56, stagger: .04, clearProps: 'transform,opacity,visibility' }, 0);
+    sequence.fromTo(pieces, { autoAlpha: 0, y: 32 }, { autoAlpha: 1, y: 0, duration: .82, stagger: .1, clearProps: 'transform,opacity,visibility' }, 0);
   }
   if (supporting) {
-    sequence.fromTo(supporting, { autoAlpha: .46, y: 10, scale: .99 }, { autoAlpha: 1, y: 0, scale: 1, duration: .64, clearProps: 'transform,opacity,visibility' }, .08);
+    sequence.fromTo(supporting, { autoAlpha: .08, y: 38, scale: .97 }, { autoAlpha: 1, y: 0, scale: 1, duration: .95, clearProps: 'transform,opacity,visibility' }, .16);
   }
 }
 
@@ -62,11 +55,11 @@ function startNccnScroll() {
   const content = home.querySelector('[data-public-content]');
   nccnScrollMedia = gsap.matchMedia(home);
   nccnScrollMedia.add('(prefers-reduced-motion: no-preference)', context => {
-    function reveal(trigger, targets, stagger = .09) {
-      gsap.fromTo(targets, { opacity: .65, y: 26 }, {
+    function reveal(trigger, targets, stagger = .12) {
+      gsap.fromTo(targets, { opacity: .12, y: 42 }, {
         opacity: 1,
         y: 0,
-        duration: .72,
+        duration: .86,
         stagger,
         ease: 'power3.out',
         clearProps: 'opacity,transform',
@@ -76,8 +69,15 @@ function startNccnScroll() {
 
     const definition = home.querySelector('.nccn-definition');
     reveal(definition, definition.querySelectorAll('.definition-heading, .definition-grid article'));
+    const stats = home.querySelector('.network-stats');
+    reveal(stats, stats.children, .14);
     const partners = home.querySelector('.company-loop-heading');
     reveal(partners, partners.children);
+    gsap.to(home.querySelector('.home-video-phone'), {
+      y: -24,
+      ease: 'none',
+      scrollTrigger: { trigger: home.querySelector('.home-hero'), start: 'top top', end: 'bottom top', scrub: .8 }
+    });
     function revealImportedTopics() {
       for (const topic of content.querySelectorAll('.public-content-topic')) {
         reveal(topic, topic.children);
@@ -95,6 +95,89 @@ function startNccnScroll() {
     });
     observer.observe(content, { childList: true });
     return () => observer.disconnect();
+  });
+}
+
+const companyPage = document.querySelector('.page-companies');
+const companyEntrances = new Set();
+
+function cancelCompanyEntrances() {
+  for (const animation of companyEntrances) animation.cancel();
+  companyEntrances.clear();
+}
+
+function observeCompanyEntrances() {
+  if (!('IntersectionObserver' in window) || !Element.prototype.animate) return;
+  const supportsClip = window.CSS?.supports('clip-path', 'inset(0)');
+  const hero = companyPage.querySelector('.inner-hero');
+  const evidence = companyPage.querySelector('.company-evidence');
+  const stats = companyPage.querySelector('.company-network-stats');
+  const headings = companyPage.querySelectorAll('.company-evidence h2, .company-logo-library h2');
+  const cards = companyPage.querySelectorAll('.company-evidence li, .company-logo-directory li');
+  const rise = [{ transform: 'translateY(16px)', opacity: .35 }, { transform: 'none', opacity: 1 }];
+
+  function play(element, frames, duration, delay = 0) {
+    const animation = element.animate(frames, {
+      duration, delay, fill: 'backwards', easing: 'cubic-bezier(.22, 1, .36, 1)'
+    });
+    companyEntrances.add(animation);
+    animation.onfinish = () => companyEntrances.delete(animation);
+  }
+
+  function revealHeading(heading) {
+    const frames = supportsClip ? [
+      { transform: 'translateY(32px)', clipPath: 'inset(0 -.24em 100%)' },
+      { transform: 'none', clipPath: 'inset(-.18em -.24em)' }
+    ] : rise;
+    play(heading, frames, 620);
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    const cardCounts = new Map();
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      observer.unobserve(target);
+      target.classList.add('is-inview');
+      if (activePage !== 'companies' || reducedMotion) continue;
+
+      if (target === hero) {
+        revealHeading(hero.querySelector('h1'));
+        play(hero.querySelector('h1 + p'), rise, 510, 135);
+      } else if (target === stats) {
+        play(stats, rise, 540);
+      } else if (target === evidence) {
+        play(evidence, [
+          { backgroundColor: getComputedStyle(companyPage).backgroundColor },
+          { backgroundColor: getComputedStyle(evidence).backgroundColor }
+        ], 660);
+      } else if (target.matches('h2')) {
+        if (document.activeElement !== target) revealHeading(target);
+      } else {
+        // Restart the stagger for each grid and cap the delay on fast scrolls.
+        const grid = target.parentElement;
+        const index = cardCounts.get(grid) || 0;
+        cardCounts.set(grid, index + 1);
+        play(target, [
+          { transform: 'translateY(18px) scale(.97)', opacity: .36 },
+          { transform: 'none', opacity: 1 }
+        ], 460, Math.min(index, 3) * 110);
+      }
+    }
+  }, { rootMargin: '0px 0px 24px 0px' });
+
+  [hero, stats, evidence, ...headings, ...cards].forEach(target => observer.observe(target));
+}
+
+function startCompanyScroll() {
+  if (!window.gsap || !window.ScrollTrigger || companyScrollMedia) return;
+  companyScrollMedia = gsap.matchMedia(companyPage);
+  companyScrollMedia.add('(prefers-reduced-motion: no-preference)', () => {
+    const hero = companyPage.querySelector('.inner-hero');
+    const wash = companyPage.querySelector('.company-hero-wash');
+    gsap.fromTo(wash, { y: -12, opacity: .55 }, {
+      y: 36, opacity: 1, ease: 'none',
+      scrollTrigger: { trigger: hero, start: 'clamp(top 25%)', end: 'bottom top', scrub: .55 }
+    });
   });
 }
 
@@ -200,41 +283,13 @@ function animateStudentHero(page, replay = false) {
     .from(controls, { opacity: .6, y: 8, duration: .4 }, replay ? .5 : .16);
 }
 
-let homeVideoInView = false;
-new IntersectionObserver(([entry]) => {
-  homeVideoInView = entry.isIntersecting;
-  syncHomeProfilePlayback();
-}).observe(homeProfileVideo);
-
-function updateHomePreviewToggle() {
-  homePreviewToggle.textContent = homeProfileVideo.paused ? 'Play preview' : 'Pause preview';
-}
-
 function syncHomeProfilePlayback() {
-  const shouldPlay = homePreviewChoice === 'play' ||
-    (homePreviewChoice !== 'pause' && (!reducedMotion || playHomePreview));
-  if (activePage !== 'nccn' || !homeVideoInView || !shouldPlay || document.hidden) {
+  if (activePage !== 'nccn' || document.hidden) {
     homeProfileVideo.pause();
-    return;
+  } else if (homeProfileVideo.paused) {
+    homeProfileVideo.play().catch(() => {});
   }
-  if (homeProfileVideo.paused) homeProfileVideo.play().catch(updateHomePreviewToggle);
 }
-
-homePreviewToggle.addEventListener('click', () => {
-  homePreviewChoice = homeProfileVideo.paused ? 'play' : 'pause';
-  try {
-    sessionStorage.setItem(homePreviewStorageKey, homePreviewChoice);
-  } catch {
-    // Keep the choice in memory for this page.
-  }
-  if (homePreviewChoice === 'play') {
-    homeProfileVideo.play().catch(updateHomePreviewToggle);
-  } else {
-    homeProfileVideo.pause();
-  }
-});
-homeProfileVideo.addEventListener('play', updateHomePreviewToggle);
-homeProfileVideo.addEventListener('pause', updateHomePreviewToggle);
 document.addEventListener('visibilitychange', syncHomeProfilePlayback);
 
 function startStudentScroll() {
@@ -347,6 +402,7 @@ function showPage(name, scroll = true) {
     studentScrollMedia?.revert();
     studentScrollMedia = undefined;
   }
+  const enteringStudents = nextPage === 'students' && activePage !== 'students';
   activePage = nextPage;
   if (nextPage !== 'nccn' && nccnScrollMedia) {
     nccnScrollMedia.revert();
@@ -355,6 +411,11 @@ function showPage(name, scroll = true) {
   if (nextPage !== 'advisors' && advisorScrollMedia) {
     advisorScrollMedia.revert();
     advisorScrollMedia = undefined;
+  }
+  if (nextPage !== 'companies') {
+    cancelCompanyEntrances();
+    companyScrollMedia?.revert();
+    companyScrollMedia = undefined;
   }
   pages.forEach((page) => {
     const active = page.dataset.page === nextPage;
@@ -377,7 +438,9 @@ function showPage(name, scroll = true) {
   if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
   animatePageIn(pages.find((page) => page.dataset.page === nextPage));
   if (nextPage === 'nccn') startNccnScroll();
+  if (enteringStudents) showProfileStep(defaultProfileStep);
   if (nextPage === 'students') startStudentScroll();
+  if (nextPage === 'companies') startCompanyScroll();
   if (nextPage === 'advisors') {
     startAdvisorScroll();
     moveAboutPhoto(0, false);
@@ -419,11 +482,6 @@ const campaignSection = document.querySelector('.reference-campaigns');
 const campaignViewport = campaignSection.querySelector('.reference-campaign-viewport');
 const campaignLink = campaignViewport.querySelector('a');
 const campaignBanner = campaignLink.querySelector('img');
-const campaignCount = campaignSection.querySelector('.reference-campaign-count');
-const campaignPlay = campaignSection.querySelector('[data-campaign-play]');
-const campaignArtwork = campaignSection.querySelector('dialog');
-const campaignImage = campaignArtwork.querySelector('img');
-const campaignHover = window.matchMedia('(hover: hover)');
 const campaigns = [
   ['design-your-future.webp?v=2', 'Design your future with Proofile', '#students'],
   ['banner-2.jpeg', 'Explore ProofiHIRE for employers', '#companies'],
@@ -435,7 +493,6 @@ const campaigns = [
   ['banner-8.jpeg', 'Host your next campus event', 'https://company.proofile.in/']
 ];
 let campaignIndex = 0;
-let campaignPlaying = !motionPreference.matches;
 let campaignInView = false;
 
 function showCampaign(offset) {
@@ -445,42 +502,13 @@ function showCampaign(offset) {
   campaignBanner.src = `assets/reference/banners/${file}`;
   campaignBanner.alt = title;
   campaignLink.href = destination;
-  campaignCount.textContent = `${campaignIndex + 1} / ${campaigns.length}`;
   if (!motionPreference.matches) campaignViewport.animate([{ opacity: .5 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
 }
 
-function setCampaignPlaying(playing) {
-  campaignPlaying = playing;
-  campaignPlay.dataset.playing = String(playing);
-  campaignPlay.setAttribute('aria-label', playing ? 'Pause campaign banners' : 'Play campaign banners');
-  campaignViewport.setAttribute('aria-live', playing ? 'off' : 'polite');
-}
-setCampaignPlaying(campaignPlaying);
-campaignPlay.addEventListener('click', () => setCampaignPlaying(!campaignPlaying));
-motionPreference.addEventListener('change', () => {
-  if (motionPreference.matches) {
-    campaignViewport.getAnimations().forEach(animation => animation.cancel());
-    setCampaignPlaying(false);
-  }
-});
-campaignSection.querySelector('[data-campaign-artwork]').addEventListener('click', () => {
-  campaignImage.src = campaignBanner.getAttribute('src');
-  campaignImage.alt = campaignBanner.alt;
-  campaignArtwork.showModal();
-});
-campaignSection.querySelector('[data-campaign-prev]').addEventListener('click', () => {
-  setCampaignPlaying(false);
-  showCampaign(-1);
-});
-campaignSection.querySelector('[data-campaign-next]').addEventListener('click', () => {
-  setCampaignPlaying(false);
-  showCampaign(1);
-});
 new IntersectionObserver(([entry]) => { campaignInView = entry.isIntersecting; }).observe(campaignViewport);
 window.setInterval(() => {
-  const readingCampaign = campaignViewport.matches(':focus-within') || (campaignHover.matches && campaignViewport.matches(':hover'));
-  if (activePage === 'nccn' && campaignPlaying && campaignInView && !document.hidden && !campaignArtwork.open && !readingCampaign) showCampaign(1);
-}, 4500);
+  if (activePage === 'nccn' && campaignInView && !document.hidden && !campaignViewport.matches(':focus-within')) showCampaign(1);
+}, 6000);
 
 const companyLoop = document.querySelector('.company-loop');
 const companyGroup = companyLoop.querySelector('.company-group');
@@ -497,17 +525,9 @@ for (const company of featuredLogos) {
 const repeatedGroup = companyGroup.cloneNode(true);
 repeatedGroup.setAttribute('aria-hidden', 'true');
 companyGroup.after(repeatedGroup);
-const marqueeToggle = document.querySelector('[data-marquee-toggle]');
-if (companyLoop && marqueeToggle) {
-  marqueeToggle.addEventListener('click', () => {
-    const paused = companyLoop.classList.toggle('is-paused');
-    marqueeToggle.setAttribute('aria-pressed', String(paused));
-    marqueeToggle.textContent = paused ? 'Resume motion' : 'Pause motion';
-  });
-  new IntersectionObserver(([entry]) => {
-    companyLoop.classList.toggle('is-offscreen', !entry.isIntersecting);
-  }).observe(companyLoop);
-}
+new IntersectionObserver(([entry]) => {
+  companyLoop.classList.toggle('is-offscreen', !entry.isIntersecting);
+}).observe(companyLoop.querySelector('.company-marquee'));
 
 const aboutReel = document.querySelector('.about-reel');
 const aboutViewport = document.querySelector('.about-reel-viewport');
@@ -731,7 +751,8 @@ const deviceProfileLabel = document.querySelector('[data-device-profile-label]')
 const profileLabel = document.getElementById('profile-label');
 const profileCount = document.getElementById('profile-count');
 const profileVideo = document.querySelector('.video-slide video');
-let profileIndex = 0;
+const defaultProfileStep = profileLabels.indexOf('Pitch video');
+let profileIndex = defaultProfileStep;
 let profileTourActive = false;
 let profileTourTimer;
 
@@ -758,7 +779,7 @@ function showProfileStep(index) {
   profileLabel.textContent = profileLabels[profileIndex];
   deviceProfileLabel.textContent = profileLabels[profileIndex];
   profileCount.textContent = `${profileIndex + 1} / ${profileLabels.length}`;
-  if (profileSlides[profileIndex].contains(profileVideo)) {
+  if (activePage === 'students' && profileSlides[profileIndex].contains(profileVideo)) {
     if (profileVideo.ended) profileVideo.currentTime = 0;
     profileVideo.play().catch(() => {});
     return;
@@ -784,7 +805,6 @@ profileVideo.addEventListener('ended', () => {
   if (profileTourActive && activePage === 'students') showProfileStep(profileIndex + 1);
 });
 
-showProfileStep(0);
 const shareStatus = document.querySelector('.share-demo [aria-live]');
 let shareStatusTimer;
 document.querySelectorAll('[data-copy-link]').forEach((button) => {
@@ -868,84 +888,6 @@ document.querySelectorAll('[data-viksit-jump]').forEach((button) => button.addEv
   document.querySelector(`[data-outcome="${stage}"]`).focus({ preventScroll: true });
   document.getElementById('viksit-roadmap-detail').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
 }));
-
-const impactStories = {
-  connectivity: {
-    institutionTitle: 'Join the national hiring grid',
-    institutionCopy: 'Become an active campus node connected to employers and peer institutions across India.',
-    studentTitle: 'Go beyond campus walls',
-    studentCopy: 'Connect with peers, mentors and recruiters beyond the local campus network.'
-  },
-  visibility: {
-    institutionTitle: 'Put campus talent in national view',
-    institutionCopy: 'Showcase verified student talent to corporate acquisition leaders across the network.',
-    studentTitle: 'Make verified ability visible',
-    studentCopy: 'Present skills, projects and video pitches as credible proof—not just claims.'
-  },
-  opportunities: {
-    institutionTitle: 'Attract shared opportunities',
-    institutionCopy: 'Bring multi-campus drives, masterclasses and industry partnerships into the institution.',
-    studentTitle: 'Access more ways to begin',
-    studentCopy: 'Discover internships, hackathons, fellowships and verified placement opportunities.'
-  },
-  insights: {
-    institutionTitle: 'Act on readiness intelligence',
-    institutionCopy: 'Use department-level signals to focus career interventions where they matter most.',
-    studentTitle: 'Follow a visible progression path',
-    studentCopy: 'Move through a clear roadmap from career discovery to job readiness.'
-  }
-};
-
-function showImpact(key) {
-  const story = impactStories[key] || impactStories.connectivity;
-  document.querySelectorAll('[data-impact]').forEach((button) => button.classList.toggle('is-active', button.dataset.impact === key));
-  document.getElementById('impact-institution-title').textContent = story.institutionTitle;
-  document.getElementById('impact-institution-copy').textContent = story.institutionCopy;
-  document.getElementById('impact-student-title').textContent = story.studentTitle;
-  document.getElementById('impact-student-copy').textContent = story.studentCopy;
-}
-
-document.querySelectorAll('[data-impact]').forEach((button) => button.addEventListener('click', () => showImpact(button.dataset.impact)));
-
-const candidateProfiles = {
-  anaya: {
-    name: 'Anaya Mehta',
-    campus: 'Illustrative University · Bengaluru',
-    role: 'BBA · Product Strategy',
-    proof: 'Led a 12-member student product team and validated a campus-service prototype with 180 learners.',
-    tags: ['Product', 'Research', 'Leadership']
-  },
-  rohan: {
-    name: 'Rohan Kumar',
-    campus: 'Illustrative Institute · Mysuru',
-    role: 'B.Tech · Data Science',
-    proof: 'Built a Python-based waste audit that helped a student sustainability group identify its three largest waste sources.',
-    tags: ['Data', 'Python', 'Sustainability']
-  },
-  meera: {
-    name: 'Meera Shah',
-    campus: 'Illustrative College · Pune',
-    role: 'B.Com · Marketing',
-    proof: 'Grew a campus community newsletter from zero to 1,200 subscribers through interviews, partnerships and editorial planning.',
-    tags: ['Marketing', 'Community', 'Writing']
-  }
-};
-
-function showCandidate(key) {
-  const candidate = candidateProfiles[key] || candidateProfiles.anaya;
-  document.querySelectorAll('[data-candidate]').forEach((button) => button.classList.toggle('is-active', button.dataset.candidate === key));
-  document.getElementById('candidate-campus').textContent = candidate.campus;
-  document.getElementById('candidate-name').textContent = candidate.name;
-  document.getElementById('candidate-role').textContent = candidate.role;
-  document.getElementById('candidate-proof').textContent = candidate.proof;
-  document.getElementById('candidate-tags').replaceChildren(...candidate.tags.map((tag) => {
-    const chip = document.createElement('span');
-    chip.textContent = tag;
-    return chip;
-  }));
-}
-
-document.querySelectorAll('[data-candidate]').forEach((button) => button.addEventListener('click', () => showCandidate(button.dataset.candidate)));
 
 const eventFormats = {
   learning: { word: 'Learning', copy: 'Host workshops, masterclasses and hands-on sessions that help students build practical skills.', example: 'Workshops and masterclasses' },
@@ -1043,10 +985,27 @@ const flowStages = [
   ['04 / Measure', 'Turn activity into proof.', 'See participation, collaboration and outcomes—then carry that evidence into the wider NCCN story.', ['Participation overview', 'Outcome signals', 'Shareable event proof'], 'Event outcome', 'Report generated']
 ];
 
-function showStage(index) {
+const stageCard = document.getElementById('event-stage-card');
+const stageButtons = [...document.querySelectorAll('[data-stage]')];
+let stageIndex = 0;
+let stageAnimation;
+const campusAnimations = new Set();
+
+function playStageAnimation(direction = 1) {
+  if (!window.Motion?.animate) return;
+  stageAnimation?.cancel();
+  stageAnimation = Motion.animate(stageCard, reducedMotion ? { opacity: [.45, 1] } : {
+    x: [direction * 56, 0], opacity: [.32, 1], scale: [.975, 1]
+  }, { duration: .62, ease: [.22, 1, .36, 1] });
+}
+
+function showStage(index, direction = 0) {
+  stageIndex = index;
+  stageAnimation?.cancel();
+  if (direction) playStageAnimation(direction);
   const [number, title, copy, list, label, status] = flowStages[index];
-  document.querySelector('.flow-detail').dataset.flowStage = index;
-  document.querySelectorAll('[data-stage]').forEach((button) => {
+  stageCard.dataset.flowStage = index;
+  stageButtons.forEach((button) => {
     const active = Number(button.dataset.stage) === index;
     button.classList.toggle('is-active', active);
     button.setAttribute('aria-pressed', String(active));
@@ -1058,17 +1017,111 @@ function showStage(index) {
   document.getElementById('preview-label').textContent = label;
   document.getElementById('preview-status').textContent = status;
 }
-document.querySelectorAll('[data-stage]').forEach((button) => button.addEventListener('click', () => showStage(Number(button.dataset.stage))));
+function stepStage(direction) {
+  const count = flowStages.length;
+  showStage((stageIndex + direction + count) % count, direction);
+}
+
+stageButtons.forEach(button => button.addEventListener('click', () => {
+  const index = Number(button.dataset.stage);
+  if (index !== stageIndex) showStage(index, Math.sign(index - stageIndex));
+}));
+
+const flow = document.getElementById('event-flow');
+flow.querySelectorAll('[data-flow-step]').forEach(button => {
+  button.addEventListener('click', () => stepStage(Number(button.dataset.flowStep)));
+});
+flow.querySelector('.flow-shell').addEventListener('keydown', event => {
+  if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+  event.preventDefault();
+  stepStage(event.key === 'ArrowRight' ? 1 : -1);
+  stageButtons[stageIndex].focus({ preventScroll: true });
+});
+
+let stagePointer;
+stageCard.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.pointerType === 'mouse') return;
+  stagePointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+});
+stageCard.addEventListener('pointercancel', () => { stagePointer = undefined; });
+stageCard.addEventListener('pointerup', event => {
+  if (stagePointer?.id !== event.pointerId) return;
+  const x = event.clientX - stagePointer.x;
+  const y = event.clientY - stagePointer.y;
+  stagePointer = undefined;
+  if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(y) * 1.35) stepStage(x < 0 ? 1 : -1);
+});
+
+let lastStageWheel = -Infinity;
+stageCard.addEventListener('wheel', event => {
+  if (event.ctrlKey || Math.abs(event.deltaX) < 12 || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+  const now = performance.now();
+  if (now - lastStageWheel > 380) stepStage(event.deltaX > 0 ? 1 : -1);
+  lastStageWheel = now;
+}, { passive: true });
+
+if (window.Motion?.animate) {
+  const gridCards = [...document.querySelectorAll('.viksit-capability-grid article')];
+  function animateCampusCard(card, delay) {
+    const animation = Motion.animate(card,
+      reducedMotion ? { opacity: [.32, 1] } : { y: [46, 0], opacity: [.18, 1], scale: [.96, 1] },
+      { duration: .68, delay, ease: [.22, 1, .36, 1] }
+    );
+    campusAnimations.add(animation);
+    animation.then(() => campusAnimations.delete(animation));
+  }
+
+  if (Motion.inView && 'IntersectionObserver' in window) {
+    const guide = [...document.querySelectorAll('.hosting-guide-grid article')];
+    Motion.inView(guide, card => {
+      Motion.animate(card, reducedMotion ? { opacity: [.5, 1] } :
+        { opacity: [.3, 1], y: [24, 0] },
+        { duration: .55, delay: guide.indexOf(card) * .12, ease: [.22, 1, .36, 1] });
+    }, { amount: .25 });
+    Motion.inView(stageCard, () => { playStageAnimation(); }, { amount: .26 });
+    Motion.inView(gridCards, card => {
+      animateCampusCard(card, .28 + (gridCards.indexOf(card) % 2) * .22);
+    }, { amount: .26 });
+  }
+}
 document.querySelectorAll('[data-scroll-flow]').forEach((button) => button.addEventListener('click', () => document.getElementById('event-flow').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' })));
 
-showProfileStep(0);
+showProfileStep(defaultProfileStep);
 showOutcome(0);
 showEventFormat(eventCards[0].dataset.event);
 showStage(0);
+
+const scrollEntranceTargets = document.querySelectorAll([
+  '.page-students .student-benefits',
+  '.page-students .ai-section',
+  '.page-campuses .onboarding-strip',
+  '.page-advisors .founder-feature',
+  '.page-advisors .advisor-board',
+  '.page-events .event-flow'
+].join(','));
+if ('IntersectionObserver' in window) {
+  const entranceObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-inview');
+      entranceObserver.unobserve(entry.target);
+    });
+  }, { threshold: .06, rootMargin: '0px 0px -5% 0px' });
+  scrollEntranceTargets.forEach((node) => {
+    node.classList.add('scroll-enter');
+    entranceObserver.observe(node);
+  });
+  document.documentElement.classList.add('motion-ready');
+}
+observeCompanyEntrances();
 motionPreference.addEventListener('change', event => {
   reducedMotion = event.matches;
   syncHomeProfilePlayback();
   if (!reducedMotion) return;
+  cancelCompanyEntrances();
+  stageAnimation?.cancel();
+  for (const animation of campusAnimations) animation.cancel();
+  campusAnimations.clear();
   pageIntroTimeline?.revert();
   studentIntroTimeline?.revert();
   aboutIntroTimeline?.revert();
@@ -1080,3 +1133,32 @@ motionPreference.addEventListener('change', event => {
 });
 
 syncRoute();
+
+const footerPolicy = document.querySelector('[aria-labelledby="footer-policy-title"]');
+const footerPolicyTitle = document.getElementById('footer-policy-title');
+const footerPolicyBody = footerPolicy.querySelector('.footer-policy-body');
+document.querySelectorAll('[data-footer-policy]').forEach(button => {
+  button.addEventListener('click', () => {
+    const content = document.getElementById('footer-policy-' + button.dataset.footerPolicy).content.cloneNode(true);
+    const title = content.querySelector('h2');
+    footerPolicyTitle.textContent = title.textContent;
+    title.remove();
+    footerPolicyBody.replaceChildren(content);
+    footerPolicy.showModal();
+    footerPolicyBody.scrollTop = 0;
+  });
+});
+
+const collegeDemo = document.querySelector('.college-demo-dialog');
+const collegeDemoVideo = collegeDemo.querySelector('video');
+document.querySelector('[data-college-demo]').addEventListener('click', () => {
+  collegeDemo.showModal();
+  collegeDemoVideo.play().catch(() => {});
+});
+collegeDemo.addEventListener('close', () => collegeDemoVideo.pause());
+
+const companyDemo = document.querySelector('.company-demo-dialog');
+document.querySelector('[data-company-demo]').addEventListener('click', () => {
+  companyDemo.showModal();
+  companyDemo.querySelector('.footer-policy-body').scrollTop = 0;
+});

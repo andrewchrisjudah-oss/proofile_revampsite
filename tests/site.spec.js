@@ -1,9 +1,63 @@
 const { test, expect } = require('@playwright/test');
 
 test.describe('Proofile revamp', () => {
+  test('Company palette and scroll entrance respect the reference and reduced motion', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.addInitScript(() => {
+      const animate = Element.prototype.animate;
+      window.companyEntranceCalls = [];
+      Element.prototype.animate = function (frames, options) {
+        if (this.closest('.page-companies')) window.companyEntranceCalls.push({ element: this, frames, options });
+        return animate.call(this, frames, options);
+      };
+    });
+    await page.goto('/#companies');
+    const entranceCalls = selector => page.evaluate(target => window.companyEntranceCalls
+      .filter(({ element }) => element.matches(target))
+      .map(({ frames, options }) => ({ frames, options })), selector);
+    await expect.poll(() => entranceCalls('#company-title')).toHaveLength(1);
+    const [heading] = await entranceCalls('#company-title');
+    expect(heading.frames[0].clipPath).toContain('100%');
+    const [subtitle] = await entranceCalls('.company-hero h1 + p');
+    expect(subtitle.options.delay).toBe(135);
+    await expect(page.locator('.page-companies')).toHaveCSS('background-color', 'rgb(237, 232, 208)');
+    await expect(page.getByRole('link', { name: 'Join the 2026 talent survey' })).toHaveCSS('background-color', 'rgb(192, 92, 53)');
+    await expect(page.locator('.company-network-stats')).toContainText('100K');
+    const firstCard = page.locator('.company-logo-directory li').first();
+    await expect(firstCard).not.toHaveClass(/is-inview/);
+    const evidence = page.locator('.company-evidence');
+    await evidence.scrollIntoViewIfNeeded();
+    await expect(evidence).toHaveClass(/is-inview/);
+
+    await firstCard.scrollIntoViewIfNeeded();
+    await expect(firstCard).toHaveClass(/is-inview/);
+    const cards = await entranceCalls('.company-logo-directory li');
+    expect(cards.slice(0, 3).map(({ options }) => options.delay)).toEqual([0, 110, 220]);
+    await expect(firstCard).toHaveCSS('transform', 'none');
+    await firstCard.hover();
+    await expect(firstCard).toHaveCSS('scale', '1.018');
+    await expect(firstCard.locator('img')).not.toHaveCSS('transform', 'none');
+
+    await page.locator('#company-title').scrollIntoViewIfNeeded();
+    await firstCard.scrollIntoViewIfNeeded();
+    await expect.poll(() => entranceCalls('.company-logo-directory li:first-child')).toHaveLength(1);
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect.poll(() => evidence.evaluate(node => parseFloat(getComputedStyle(node).transitionDuration))).toBeLessThan(.01);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator('.company-network-stats')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await page.goto('/?reduced-check=1#company-logos');
+    await expect(page.locator('#company-logo-title')).toBeInViewport();
+    await expect(page.locator('#company-logo-title')).toHaveCSS('clip-path', 'none');
+    expect(await entranceCalls('.company-logo-directory li')).toEqual([]);
+  });
+
   test('Colleges roadmap opens the matching stage and its tools', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/#outcomes');
+    await expect(page.getByRole('link', { name: 'Get your campus now' }))
+      .toHaveAttribute('href', 'https://college.proofile.in/login');
 
     await page.locator('.viksit-roadmap').getByRole('button', { name: /Career/ }).click();
     const career = page.locator('[data-outcome="2"]');
@@ -26,8 +80,8 @@ test.describe('Proofile revamp', () => {
       ['students', 'Every student deserves a dream career.', 'Another Proofile example'],
       ['outcomes', 'Viksit Campus level guide', 'Benefits at every level'],
       ['campuses', 'Register your institution.', 'Tell us about your institution.'],
-      ['companies', 'Campus and employer partners', 'ProofiHIRE platform'],
-      ['events', 'From idea to a live national event.', 'Event hosting resources']
+      ['companies', 'Founding college partners', 'ProofiHIRE platform'],
+      ['events', 'Hosting with NCCN', 'Event hosting resources']
     ];
 
     for (const [route, title, removed] of topics) {
@@ -47,6 +101,7 @@ test.describe('Proofile revamp', () => {
     await expect(page.locator('.page-campuses').getByRole('link', { name: 'Register your college', includeHidden: true })).toHaveAttribute('href', 'https://www.proofile.in/register?type=college');
 
     await page.goto('/#outcomes');
+    await expect(page.getByRole('heading', { name: 'Evidence for NAAC and NBA' })).toBeVisible();
     const firstLevel = page.locator('.public-level').first();
     await expect(page.locator('.public-level')).toHaveCount(7);
     await firstLevel.click();
@@ -84,9 +139,9 @@ test.describe('Proofile revamp', () => {
     await ticker.getByRole('button', { name: 'Resume testimonials' }).click();
     await expect(track).toHaveCSS('animation-play-state', 'running');
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect(track).toHaveCSS('animation-name', 'none');
-    await expect(track.locator('.public-quote-group[aria-hidden="true"]')).toBeHidden();
-    await expect(viewport).toHaveCSS('overflow-x', 'auto');
+    await expect(track).toHaveCSS('animation-play-state', 'running');
+    await expect(track).toHaveCSS('animation-duration', '90s');
+    await expect(viewport).toHaveCSS('overflow-x', 'hidden');
   });
 
   test('featured profiles autoplay, wrap and open their live pages', async ({ page }) => {
@@ -149,12 +204,10 @@ test.describe('Proofile revamp', () => {
     await companyLoop.scrollIntoViewIfNeeded();
     await expect(companyLoop).not.toHaveClass(/is-offscreen/);
     await expect.poll(() => companyTrack.evaluate((node) => getComputedStyle(node).animationPlayState)).toBe('running');
+    await expect(page.locator('.public-audience-grid article')).toHaveCount(3);
+    await expect(page.getByRole('heading', { name: 'Educators', exact: true })).toHaveCount(0);
 
-    const marqueeToggle = page.locator('[data-marquee-toggle]');
-    await marqueeToggle.click();
-    await expect(marqueeToggle).toHaveText('Resume motion');
-    await expect(marqueeToggle).toHaveAttribute('aria-pressed', 'true');
-    await marqueeToggle.click();
+    await expect(page.locator('[data-marquee-toggle]')).toHaveCount(0);
 
     const aboutMenu = page.locator('.nav-dropdown');
     await aboutMenu.getByRole('link', { name: 'About Us', exact: true }).click();
@@ -166,11 +219,14 @@ test.describe('Proofile revamp', () => {
     await expect(page.locator('.page-advisors [data-public-content]')).toHaveCount(0);
     await expect(page.locator('.advisor-list article')).toHaveCount(6);
     await expect(page.locator('[data-about-photo]')).toHaveCount(15);
+    await page.locator('.about-reel').hover();
+    const previousPhoto = Number(await page.locator('#about-reel-count').textContent());
     await page.locator('[data-about-next]').click();
-    await expect(page.locator('#about-reel-count')).toHaveText('02');
+    await expect(page.locator('#about-reel-count')).toHaveText(String(previousPhoto % 15 + 1).padStart(2, '0'));
+    const selectedPhotoTitle = await page.locator('.about-photo.is-active').getAttribute('data-title');
     await page.locator('.about-photo.is-active').click();
     await expect(page.locator('.about-photo-detail')).toBeVisible();
-    await expect(page.locator('#about-detail-title')).toHaveText('Placement Partnership');
+    await expect(page.locator('#about-detail-title')).toHaveText(selectedPhotoTitle);
     await page.locator('[data-about-close]').click();
     await expect(page.locator('.about-photo-detail')).toBeHidden();
 
@@ -206,10 +262,7 @@ test.describe('Proofile revamp', () => {
     await expect(page.getByRole('link', { name: 'Company login', exact: true })).toHaveAttribute('href', 'https://company.proofile.in/signin');
     await expect(page.getByRole('link', { name: 'Join the 2026 talent survey', exact: true })).toHaveAttribute('href', 'https://www.proofile.in/survey/company');
     await expect(page.locator('#company-evidence-title')).toBeVisible();
-    const secondCandidate = page.locator('[data-candidate]').nth(1);
-    const candidateName = await secondCandidate.locator('strong').textContent();
-    await secondCandidate.click();
-    await expect(page.locator('#candidate-name')).toHaveText(candidateName.trim());
+    await expect(page.locator('#company-title')).toHaveText('Hiring simplified.');
 
     await page.getByRole('link', { name: 'Host Your Event', exact: true }).first().click();
     await page.locator('[data-event="competitions"]').click();
@@ -217,7 +270,15 @@ test.describe('Proofile revamp', () => {
     await page.locator('[data-stage="2"]').click();
     await expect(page.locator('#stage-title')).toHaveText('Make the moment effortless.');
     await expect(page.getByRole('button', { name: 'Go live' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('.preview-poster')).toHaveCSS('background-color', 'rgb(168, 79, 42)');
+    const nextStage = page.getByRole('button', { name: 'Next hosting stage' });
+    await nextStage.click();
+    await expect(page.locator('#stage-number')).toHaveText('04 / Measure');
+    await nextStage.click();
+    await expect(page.locator('#stage-number')).toHaveText('01 / Plan');
+    await page.getByRole('button', { name: 'Previous hosting stage' }).click();
+    await expect(page.locator('#stage-number')).toHaveText('04 / Measure');
+    expect(await page.evaluate(() => typeof window.Motion?.inView)).toBe('function');
+    await expect(page.locator('.preview-poster')).toHaveCSS('background-color', 'rgb(192, 92, 53)');
 
     expect(consoleErrors).toEqual([]);
   });
@@ -382,7 +443,7 @@ test.describe('Proofile revamp', () => {
     await expect(launcher).toBeFocused();
   });
 
-  test('reduced motion stops nonessential loops', async ({ browser }) => {
+  test('automatic homepage and card motion work with reduced motion', async ({ browser }) => {
     const context = await browser.newContext({
       viewport: { width: 1440, height: 900 },
       reducedMotion: 'reduce'
@@ -391,23 +452,34 @@ test.describe('Proofile revamp', () => {
     await page.goto('/');
     const playState = await page.locator('.company-track').evaluate((node) => getComputedStyle(node).animationPlayState);
     expect(playState).toBe('paused');
-    await expect(page.locator('#home-profile-video')).toHaveJSProperty('paused', true);
+    const companyTrack = page.locator('.company-track');
+    const translateX = () => companyTrack.evaluate(node => new DOMMatrix(getComputedStyle(node).transform).m41);
+    await companyTrack.scrollIntoViewIfNeeded();
+    await expect.poll(translateX).toBeLessThan(-5);
+    const movingPosition = await translateX();
+    await expect.poll(translateX).toBeLessThan(movingPosition - 5);
+    await expect(companyTrack).toHaveCSS('animation-duration', '64s');
     await page.goto('/#students');
-    await expect(page.locator('.student-intro-curtain')).toBeHidden();
-    await page.goto('/?play-video=1#nccn');
-    await expect(page.locator('#home-profile-video')).toHaveJSProperty('paused', false);
-    await expect(page.locator('#home-profile-video')).toHaveJSProperty('controls', false);
-
+    await expect(page.locator('#profile-label')).toHaveText('Pitch video');
     await page.goto('/#nccn');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const banner = page.locator('.reference-campaign-viewport');
+    await expect(page.locator('.reference-campaigns button')).toHaveCount(0);
+    await expect(banner).not.toHaveAttribute('data-campaign', '0', { timeout: 7500 });
     const video = page.locator('#home-profile-video');
-    await expect(video).toHaveJSProperty('paused', true);
-    await page.getByRole('button', { name: 'Play preview', exact: true }).click();
-    await expect.poll(() => video.evaluate(node => node.currentTime)).toBeGreaterThan(.2);
-    await expect(video).toHaveJSProperty('loop', true);
-    await page.reload();
     await expect(video).toHaveJSProperty('paused', false);
-    await page.getByRole('button', { name: 'Pause preview', exact: true }).click();
-    await expect(video).toHaveJSProperty('paused', true);
+    await expect(video).toHaveJSProperty('loop', true);
+    await expect.poll(() => video.evaluate(node => node.currentTime)).toBeGreaterThan(.2);
+
+    await page.goto('/?automatic=1#outcomes');
+    const card = page.locator('.viksit-capability-grid article').first();
+    await card.scrollIntoViewIfNeeded();
+    await expect.poll(() => card.evaluate(node => node.getAnimations().length)).toBeGreaterThan(0);
+    await page.goto('/?automatic=1#events');
+    const stage = page.locator('#event-stage-card');
+    await stage.scrollIntoViewIfNeeded();
+    await expect.poll(() => stage.evaluate(node => node.getAnimations().length)).toBeGreaterThan(0);
+    await expect(page.getByRole('button', { name: 'Replay card animation' })).toHaveCount(0);
     await context.close();
   });
 });

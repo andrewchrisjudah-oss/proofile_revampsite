@@ -53,28 +53,19 @@ function referenceImage(name, alt = '', className) {
   return image;
 }
 
-function renderAudienceDirectory(records) {
+function renderAudienceDirectory() {
   const audiences = [
     ['Students', 'students', '#students', 'Explore student profiles'],
     ['Colleges', 'campus', '#outcomes', 'Explore Viksit Campus'],
-    ['Educators', 'educators'],
     ['Companies', 'companies', '#companies', 'Explore ProofiHIRE']
   ];
-  const grid = contentElement('div', '', 'public-card-grid');
-  const educators = records.slice(
-    records.findIndex(record => record.text === 'Educators') + 1,
-    records.findIndex(record => record.text === 'Companies')
-  ).filter(record => record.type === 'item');
+  const grid = contentElement('div', '', 'public-card-grid public-audience-grid');
   for (const [name, image, href, label] of audiences) {
     const card = contentElement('article', '', 'public-card public-card-with-photo');
     card.append(referenceImage(image, '', 'public-card-photo'), contentElement('h3', name));
-    if (href) {
-      const link = contentElement('a', label);
-      link.href = href;
-      card.append(link);
-    } else {
-      card.append(renderContentRecords(educators));
-    }
+    const link = contentElement('a', label);
+    link.href = href;
+    card.append(link);
     grid.append(card);
   }
   return grid;
@@ -330,45 +321,30 @@ function renderTestimonials(records) {
   return fragment;
 }
 
-function renderPartnerNetwork(records) {
-  const logoDomains = {
-    DSCE: 'dayanandasagar.edu',
-    MIT: 'manipal.edu',
-    DSU: 'dsu.edu.in',
-    AIT: 'aitckm.in',
-    Alorica: 'alorica.com',
-    Excelsoft: 'excelsoft.com',
-    TCS: 'tcs.com',
-    LG: 'lg.com',
-    Infosys: 'infosys.com',
-    HP: 'hp.com',
-    'Tech Mahindra': 'techmahindra.com',
-    Collabera: 'collabera.com'
-  };
-  const names = records.filter(record => record.type === 'text' && record.text !== 'Live from the ledger');
-  const employerStart = names.findIndex(record => record.text === 'Alorica');
-  const network = contentElement('div', '', 'reference-network');
-  for (const [heading, partners] of [['Campus partners', names.slice(0, employerStart)], ['Employer partners', names.slice(employerStart)]]) {
-    const group = contentElement('div');
-    const list = contentElement('ul');
-    for (const { text: name } of partners) {
-      const item = contentElement('li');
-      const domain = logoDomains[name];
-      if (domain) {
-        const logo = contentElement('img');
-        logo.src = `assets/reference/network/${domain}.png`;
-        logo.alt = '';
-        logo.loading = 'lazy';
-        item.append(logo);
-      }
-      item.append(contentElement('span', name));
-      list.append(item);
-    }
-    group.append(contentElement('h3', heading), list);
-    network.append(group);
+const foundingColleges = [
+  ['east-west', 'East West'],
+  ['st-aloysius', 'St Aloysius (Deemed to be University)'],
+  ['rgit', 'Rajiv Gandhi Institute of Technology'],
+  ['rv', 'RV Institutions'],
+  ['global-academy', 'Global Academy of Technology'],
+  ['malnad', 'Malnad College of Engineering'],
+  ['t-john', 'T. John Institute of Technology'],
+  ['tontadarya', 'Tontadarya College of Engineering'],
+  ['ssmrv', 'SSMRV College'],
+  ['yenepoya', 'Yenepoya Institute of Technology'],
+  ['ssit', 'Sri Siddhartha Institute of Technology'],
+  ['st-philomena', 'St. Philomena’s College'],
+  ['sksjti', 'Government S.K.S.J.T. Institute']
+];
+
+function renderFoundingColleges() {
+  const list = contentElement('ul', '', 'founding-college-grid');
+  for (const [file, name] of foundingColleges) {
+    const item = contentElement('li');
+    item.append(referenceImage('founding-colleges/' + file), contentElement('span', name));
+    list.append(item);
   }
-  network.append(renderContentRecords(records.filter(record => record.type === 'paragraph')));
-  return network;
+  return list;
 }
 
 const viksitLevelTitles = [
@@ -423,18 +399,13 @@ function renderViksitLevels(sections) {
 
   let position = 0;
   let active = 0;
-  const angle = 360 / levels.length;
   const buttons = [];
   const cards = levels.map((level, index) => {
     const card = contentElement('button', '', 'public-level');
     card.type = 'button';
     card.setAttribute('aria-haspopup', 'dialog');
     const face = contentElement('div', '', 'viksit-level-face');
-    face.style.setProperty('--card-angle', index * angle + 'deg');
-    const back = contentElement('div', '', 'viksit-level-back');
-    back.setAttribute('aria-hidden', 'true');
     const photo = referenceImage(level.photo);
-    back.style.backgroundImage = 'url("' + photo.getAttribute('src') + '")';
     photo.draggable = false;
     const caption = contentElement('span', '', 'viksit-level-caption');
     caption.append(contentElement('span', 'Level ' + level.number), contentElement('strong', level.title));
@@ -452,7 +423,7 @@ function renderViksitLevels(sections) {
       panel.showModal();
       panel.scrollTop = 0;
     });
-    face.append(back, card);
+    face.append(card);
     ring.append(face);
 
     const jump = contentElement('button', String(level.number));
@@ -469,9 +440,13 @@ function renderViksitLevels(sections) {
     const middle = Math.floor(count / 2);
     position += (index - active + count + middle) % count - middle;
     active = (position % count + count) % count;
-    ring.style.setProperty('--ring-angle', -position * angle + 'deg');
     cards.forEach((card, i) => {
       const offset = (i - active + count + middle) % count - middle;
+      const face = card.parentElement;
+      const previousOffset = Number(face.dataset.offset);
+      face.classList.toggle('is-wrapping', Math.abs(previousOffset - offset) > middle);
+      face.dataset.offset = offset;
+      face.style.setProperty('--level-offset', Math.max(-2, Math.min(2, offset)));
       card.inert = Math.abs(offset) > 1;
       card.tabIndex = offset === 0 ? 0 : -1;
       card.classList.toggle('is-active', offset === 0);
@@ -520,7 +495,7 @@ function renderViksitLevels(sections) {
     }
     if (!motionPreference.matches) {
       const offset = Math.max(-2.25, Math.min(2.25, dx / drag.step));
-      ring.style.setProperty('--drag-angle', offset * angle + 'deg');
+      ring.style.setProperty('--level-drag', offset * 26 + '%');
     }
   });
 
@@ -530,7 +505,7 @@ function renderViksitLevels(sections) {
     const step = drag.step;
     drag = undefined;
     stage.classList.remove('is-dragging');
-    ring.style.removeProperty('--drag-angle');
+    ring.style.removeProperty('--level-drag');
     if (dragged && event.type === 'pointerup' && Math.abs(dx) >= 35) {
       const steps = Math.max(1, Math.min(2, Math.round(Math.abs(dx) / step)));
       selectLevel(active - Math.sign(dx) * steps);
@@ -568,14 +543,14 @@ function renderPublicContent(mount, sources) {
   if (route === 'nccn') {
     const audiences = sections.get('One platform. Four stakeholders.');
     const testimonials = sections.get('Proof of Proofile');
-    if (audiences) appendContentSection(fragment, 'Who NCCN serves', renderAudienceDirectory(audiences));
+    if (audiences) appendContentSection(fragment, 'Who NCCN serves', renderAudienceDirectory());
     if (testimonials) appendContentSection(fragment, 'Proof of Proofile', renderTestimonials(testimonials));
   } else if (route === 'outcomes') {
     appendContentSection(fragment, 'Viksit Campus level guide', renderViksitLevels(sections));
+    appendContentSection(fragment, 'Founding college partners', renderFoundingColleges());
   } else if (route === 'companies') {
-    const partners = sections.get('Signed by campuses, chosen by corporates.');
     const profiles = sections.get('The people, not the paper.');
-    if (partners) appendContentSection(fragment, 'Campus and employer partners', renderPartnerNetwork(partners));
+    appendContentSection(fragment, 'Founding college partners', renderFoundingColleges());
     if (profiles) appendContentSection(fragment, 'The people, not the paper.', renderProofileSnapshots(profiles));
   }
   mount.replaceChildren(fragment);
