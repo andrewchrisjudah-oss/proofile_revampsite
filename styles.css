@@ -2435,3 +2435,23 @@ strong, b, .network-stats, .profile-status { font-variant-numeric: tabular-nums;
 .company-demo-dialog img { display: block; width: 100%; height: auto; border-radius: .55rem; }
 .company-demo-steps { padding-inline-start: 1.25rem; margin-block: 1rem; }
 .company-demo-steps li + li { margin-top: .45rem; }
+
+
+.company-survey-button {
+  display: inline-grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: .9rem;
+  width: min(100%, 16rem);
+  margin-top: 1.25rem;
+  padding: 1rem 1.25rem;
+  border-radius: 1.5rem;
+  background: #10524b;
+  color: #fff;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+}
+.company-survey-button:hover { background: #0b433d; }
+.company-survey-button:focus-visible { outline: 2px solid #10524b; outline-offset: 4px; }
