@@ -339,12 +339,28 @@ const foundingColleges = [
 
 function renderFoundingColleges() {
   const list = contentElement('ul', '', 'founding-college-grid');
-  for (const [file, name] of foundingColleges) {
+  for (const [file, name] of [...foundingColleges, ...additionalCollegeLogos]) {
     const item = contentElement('li');
-    item.append(referenceImage('founding-colleges/' + file), contentElement('span', name));
+    item.append(file.startsWith('./') ? collegeLogoImage(file) : referenceImage('founding-colleges/' + file), contentElement('span', name));
     list.append(item);
   }
   return list;
+}
+
+const additionalCollegeLogos = [
+  ['./assets/reference/college-logos/ATME.png', 'ATME'], ['./assets/reference/college-logos/basaveshwar.png', 'Basaveshwar'], ['./assets/reference/college-logos/bkit.png', 'BKIT'], ['./assets/reference/college-logos/bms.png', 'BMS'],
+  ['./assets/reference/college-logos/BNMIT.png', 'BNMIT'], ['./assets/reference/college-logos/gec.png', 'GEC'], ['./assets/reference/college-logos/gitam.png', 'GITAM'], ['./assets/reference/college-logos/iit.png', 'IIT'],
+  ['./assets/reference/college-logos/JSS.png', 'JSS'], ['./assets/reference/college-logos/jyothy.png', 'Jyothy'], ['./assets/reference/college-logos/nmkrv.png', 'NMKRV'], ['./assets/reference/college-logos/oxford.png', 'The Oxford'],
+  ['./assets/reference/college-logos/rvim.png', 'RVIM'], ['./assets/reference/college-logos/sjcc.png', 'SJCC']
+];
+
+function collegeLogoImage(src) {
+  const image = contentElement('img');
+  image.src = src;
+  image.alt = '';
+  image.loading = 'lazy';
+  image.decoding = 'async';
+  return image;
 }
 
 const viksitLevelTitles = [
@@ -550,7 +566,6 @@ function renderPublicContent(mount, sources) {
     appendContentSection(fragment, 'Founding college partners', renderFoundingColleges());
   } else if (route === 'companies') {
     const profiles = sections.get('The people, not the paper.');
-    appendContentSection(fragment, 'Founding college partners', renderFoundingColleges());
     if (profiles) appendContentSection(fragment, 'The people, not the paper.', renderProofileSnapshots(profiles));
   }
   mount.replaceChildren(fragment);
