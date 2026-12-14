@@ -72,11 +72,16 @@ function renderAudienceDirectory() {
 }
 
 const profileSnapshotDetails = {
+  andrew_judah: ['B.C.A. · Computer Applications · Christ University', '.NET', 'Event Ops', 'Cricket'],
   poorvak: ['BBA · Marketing · Christ University', 'Marketing', 'Leadership', 'Writing'],
   sanjanaa: ['Molecular Biology · Jain University', 'Biotech', 'CRISPR', 'Research'],
   tanishsawant: ['BBA · Business Strategy · Jain University', 'Strategy', 'Content', 'Growth'],
   veerasubiksha: ['Biotech student · BMSCE', 'Sustainability', 'Biotech', 'Writing'],
   preranaitagi: ['BBA (Hons) · Finance · RV University', 'Finance', 'Scholarship', 'CSR']
+};
+
+const profileSnapshotPortraits = {
+  andrew_judah: './assets/profiles/andrew-judah-cricket.jpg'
 };
 
 function renderProfileSlide(record, index, total) {
@@ -85,7 +90,7 @@ function renderProfileSlide(record, index, total) {
   const [education, ...skills] = profileSnapshotDetails[slug] || [];
   const [evidence, signature] = snapshot.split(' Signature ', 2);
   const scores = evidence.match(/SPARK Lv\. (\d+) PAR score (\d+\/100)/);
-  const location = evidence.match(/Proof snapshot .* · (.*?) SPARK Lv\./)?.[1];
+  const location = evidence.match(/Proof snapshot .*? · (.*?)(?: SPARK Lv\.|$)/)?.[1];
   const slide = contentElement('div', '', 'profile-snapshot-slide');
   slide.setAttribute('role', 'group');
   slide.setAttribute('aria-roledescription', 'slide');
@@ -97,7 +102,7 @@ function renderProfileSlide(record, index, total) {
   if (education) {
     const visual = contentElement('div', '', 'profile-snapshot-portrait');
     const portrait = contentElement('img');
-    portrait.src = `./assets/profiles/${slug}.webp`;
+    portrait.src = profileSnapshotPortraits[slug] || `./assets/profiles/${slug}.webp`;
     portrait.alt = '';
     portrait.decoding = 'async';
     portrait.loading = 'lazy';
@@ -566,7 +571,7 @@ function renderPublicContent(mount, sources) {
     appendContentSection(fragment, 'Founding college partners', renderFoundingColleges());
   } else if (route === 'companies') {
     const profiles = sections.get('The people, not the paper.');
-    if (profiles) appendContentSection(fragment, 'The people, not the paper.', renderProofileSnapshots(profiles));
+    if (profiles) fragment.append(renderProofileSnapshots(profiles));
   }
   mount.replaceChildren(fragment);
 }
@@ -577,6 +582,9 @@ async function loadPublicContent() {
     if (!response.ok) throw new Error(`Proofile content returned ${response.status}`);
     const sources = await response.json();
     contentMounts.forEach(mount => renderPublicContent(mount, sources));
+    if (location.hash === '#company-profiles') {
+      document.getElementById('company-profiles')?.scrollIntoView({ behavior: 'instant' });
+    }
   } catch {
     for (const mount of contentMounts) {
       const link = contentElement('a', 'Read the public content on Proofile.in');

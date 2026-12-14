@@ -8,9 +8,9 @@ const homeProfileVideo = document.getElementById('home-profile-video');
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 let reducedMotion = motionPreference.matches;
 
-const allowedPages = ['nccn', 'students', 'campuses', 'outcomes', 'companies', 'events', 'advisors', 'login'];
-const anchorPages = new Map([['advisor-board', 'advisors'], ['company-logos', 'companies'], ['student-ai', 'students']]);
-const pageTitles = { nccn: 'NCCN', students: 'Students', campuses: 'College Membership', outcomes: 'Colleges', companies: 'Companies', events: 'Host Your Event', advisors: 'About Us', login: 'Login' };
+const allowedPages = ['nccn', 'students', 'campuses', 'outcomes', 'companies', 'csr', 'events', 'advisors', 'login', 'faq'];
+const anchorPages = new Map([['vik-why', 'outcomes'], ['vik-what', 'outcomes'], ['vik-how', 'outcomes'], ['vik-accreditation', 'outcomes'], ['vik-benefits', 'outcomes'], ['nccn-benefits', 'nccn'], ['advisor-board', 'advisors'], ['company-logos', 'companies'], ['company-profiles', 'companies'], ['student-ai', 'students'], ['proofile-app', 'students']]);
+const pageTitles = { nccn: 'NCCN', students: 'Students', campuses: 'College Membership', outcomes: 'Colleges', companies: 'Companies', csr: 'CSR', events: 'Host Your Event', advisors: 'About Us', login: 'Login', faq: 'FAQs' };
 let activePage = 'nccn';
 let routeInitialized = false;
 let pageIntroTimeline;
@@ -435,6 +435,7 @@ function showPage(name, scroll = true) {
   }
   menuToggle.setAttribute('aria-expanded', 'false');
   document.title = `${pageTitles[nextPage]} · Proofile`;
+  document.dispatchEvent(new Event("proofile:pagechange"));
   if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
   animatePageIn(pages.find((page) => page.dataset.page === nextPage));
   if (nextPage === 'nccn') startNccnScroll();
@@ -453,9 +454,9 @@ function syncRoute() {
   routeInitialized = true;
   const anchorPage = anchorPages.get(hash);
   if (anchorPage) {
-    const section = document.getElementById(hash);
+    const section = document.getElementById(hash === 'student-ai' ? 'proofile-app' : hash);
     if (isInitialRoute || activePage !== anchorPage) showPage(anchorPage, false);
-    section.querySelector('h2').focus({ preventScroll: true });
+    (section.querySelector('h2') || section).focus({ preventScroll: true });
     section.scrollIntoView({ behavior: 'instant' });
     return;
   }
@@ -483,14 +484,10 @@ const campaignViewport = campaignSection.querySelector('.reference-campaign-view
 const campaignLink = campaignViewport.querySelector('a');
 const campaignBanner = campaignLink.querySelector('img');
 const campaigns = [
-  ['design-your-future.webp?v=2', 'Design your future with Proofile', '#students'],
-  ['banner-2.jpeg', 'Explore ProofiHIRE for employers', '#companies'],
-  ['banner-3-2027.jpeg', 'Explore the 2027 hiring initiative', '#companies'],
-  ['banner-4.jpeg', 'Hire beyond the résumé', 'https://www.proofile.in/proofihire#companies'],
-  ['banner-5.jpeg', 'Simplify campus hiring', 'https://www.proofile.in/proofihire#companies'],
-  ['banner-6.jpeg', 'Build stronger campus placements', 'https://www.proofile.in/proofihire#colleges'],
-  ['banner-7.jpeg', 'Connect your campus to employers', 'https://www.proofile.in/proofihire#colleges'],
-  ['banner-8.jpeg', 'Host your next campus event', 'https://company.proofile.in/']
+  ['nccn-wide-future.webp', 'Design your future with us', '#students'],
+  ['nccn-wide-companies.webp', '100+ companies are hiring', '#companies'],
+  ['nccn-wide-build.webp', 'Build your Proofile', '#students'],
+  ['nccn-wide-hired.webp', 'Get hired now', '#students']
 ];
 let campaignIndex = 0;
 let campaignInView = false;
@@ -751,6 +748,26 @@ const deviceProfileLabel = document.querySelector('[data-device-profile-label]')
 const profileLabel = document.getElementById('profile-label');
 const profileCount = document.getElementById('profile-count');
 const profileVideo = document.querySelector('.video-slide video');
+const profilePlaylist = [
+  profileVideo.getAttribute('src'),
+  'assets/student-preview-1.mp4?v=pitch-only',
+  'assets/student-preview-2.mp4?v=pitch-clean',
+  'assets/student-preview-3.mp4?v=pitch-only',
+  'assets/student-preview-4.mp4?v=pitch-only'
+];
+const profileVideoPoster = profileVideo.poster;
+const profilePitchLabel = profileVideo.getAttribute('aria-label');
+const profileBadge = deviceProfileLabel.closest('.device-overlay');
+let profileClip = 0;
+
+function selectProfileClip(index) {
+  profileClip = index;
+  profileVideo.src = profilePlaylist[index];
+  if (index === 0) profileVideo.poster = profileVideoPoster;
+  else profileVideo.removeAttribute('poster');
+  profileVideo.setAttribute('aria-label', index === 0 ? profilePitchLabel : 'Student profile recording ' + index);
+  profileBadge.style.visibility = index === 0 ? '' : 'hidden';
+}
 const defaultProfileStep = profileLabels.indexOf('Pitch video');
 let profileIndex = defaultProfileStep;
 let profileTourActive = false;
@@ -778,6 +795,7 @@ function showProfileStep(index) {
   });
   profileLabel.textContent = profileLabels[profileIndex];
   deviceProfileLabel.textContent = profileLabels[profileIndex];
+  profileBadge.style.visibility = profileIndex === defaultProfileStep && profileClip !== 0 ? 'hidden' : '';
   profileCount.textContent = `${profileIndex + 1} / ${profileLabels.length}`;
   if (activePage === 'students' && profileSlides[profileIndex].contains(profileVideo)) {
     if (profileVideo.ended) profileVideo.currentTime = 0;
@@ -797,12 +815,19 @@ profileButtons.forEach((button) => button.addEventListener('click', () => {
 }));
 document.querySelector('.play-demo').addEventListener('click', () => {
   profileTourActive = true;
+  if (profileClip !== 0) selectProfileClip(0);
   profileVideo.currentTime = 0;
   showProfileStep(0);
   if (!reducedMotion && window.gsap) animateStudentHero(document.querySelector('[data-page="students"]'), true);
 });
 profileVideo.addEventListener('ended', () => {
-  if (profileTourActive && activePage === 'students') showProfileStep(profileIndex + 1);
+  if (activePage !== 'students' || profileIndex !== defaultProfileStep) return;
+  if (profileTourActive) {
+    showProfileStep(profileIndex + 1);
+    return;
+  }
+  selectProfileClip((profileClip + 1) % profilePlaylist.length);
+  profileVideo.play().catch(() => {});
 });
 
 const shareStatus = document.querySelector('.share-demo [aria-live]');
@@ -820,74 +845,6 @@ document.querySelectorAll('[data-copy-link]').forEach((button) => {
     shareStatusTimer = window.setTimeout(() => { shareStatus.textContent = ''; }, 2400);
   });
 });
-
-const aiForm = document.querySelector('.ai-form');
-const aiInput = document.getElementById('ai-input');
-const aiWelcome = document.querySelector('.ai-welcome');
-const aiUser = document.querySelector('.ai-user');
-const aiAnswer = document.querySelector('.ai-answer');
-const aiThinking = document.querySelector('.ai-thinking');
-
-function answerFor(question) {
-  const value = question.toLowerCase();
-  if (value.includes('leadership') || value.includes('media')) return 'Lekhaa’s profile lists her role as Media Head of Live Illusion Productions at Christ University. It also records a first-place finish in the Judach 2024 reel-making event.';
-  if (value.includes('passion') || value.includes('interest') || value.includes('hobb')) return 'Lekhaa lists her work with Parinaam Foundation, which supports rural communities. She also describes networking and meeting new people as a hobby.';
-  return 'Lekhaa is a BBA student at Christ University. Her profile highlights her work as Media Head, a reel-making award, and a blog post titled “Who are you when the world goes quiet?”';
-}
-
-function askProfile(question) {
-  const clean = question.trim();
-  if (!clean) return;
-  aiWelcome.hidden = true;
-  aiUser.hidden = false;
-  aiUser.textContent = clean;
-  aiAnswer.hidden = true;
-  aiThinking.hidden = false;
-  aiInput.value = '';
-  window.setTimeout(() => {
-    aiThinking.hidden = true;
-    aiAnswer.textContent = answerFor(clean);
-    aiAnswer.hidden = false;
-  }, reducedMotion ? 0 : 650);
-}
-
-document.querySelectorAll('[data-question]').forEach((button) => button.addEventListener('click', () => askProfile(button.dataset.question)));
-aiForm.addEventListener('submit', (event) => {
-  event.preventDefault();
-  askProfile(aiInput.value);
-});
-
-const outcomes = [
-  ['01–02', 'Viksit Explore', 'Start with a verified digital identity for students and a shared way to run campus events.', 'Department event channels and participation records', 'A shareable profile and access to campus events', ['Smart Digital ID with QR', 'Event registration and certification']],
-  ['03–04', 'Viksit Discover', 'Use campus-wide skill data and passion communities to help students choose where to grow.', 'Skill Matrix, PAR analytics and NAAC/NBA reporting', 'Skill insights and communities matched to interests', ['Campus and department skill views', 'National passion communities']],
-  ['05–07', 'Viksit Career', 'Build on the earlier levels with live learning, certifications, and access to nationwide roles.', 'Campus intelligence and access to the national hiring network', 'Evidence of learning and access to internships and jobs', ['Live SkillUP masterclasses', 'Certification and assessment', 'Career Connect']]
-];
-
-function showOutcome(index) {
-  const [number, title, description, member, premium, tools] = outcomes[index];
-  document.querySelectorAll('[data-outcome]').forEach((button) => {
-    const active = Number(button.dataset.outcome) === index;
-    button.classList.toggle('is-active', active);
-    button.setAttribute('aria-pressed', String(active));
-  });
-  document.getElementById('outcome-number').textContent = `Levels ${number}`;
-  document.getElementById('outcome-title').textContent = title;
-  document.getElementById('outcome-description').textContent = description;
-  document.getElementById('member-result').textContent = member;
-  document.getElementById('premium-result').textContent = premium;
-  document.getElementById('outcome-tools').replaceChildren(...tools.map((tool) => {
-    const item = document.createElement('li');
-    item.textContent = tool;
-    return item;
-  }));
-}
-document.querySelectorAll('[data-outcome]').forEach((button) => button.addEventListener('click', () => showOutcome(Number(button.dataset.outcome))));
-document.querySelectorAll('[data-viksit-jump]').forEach((button) => button.addEventListener('click', () => {
-  const stage = Number(button.dataset.viksitJump);
-  showOutcome(stage);
-  document.querySelector(`[data-outcome="${stage}"]`).focus({ preventScroll: true });
-  document.getElementById('viksit-roadmap-detail').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
-}));
 
 const eventFormats = {
   learning: { word: 'Learning', copy: 'Host workshops, masterclasses and hands-on sessions that help students build practical skills.', example: 'Workshops and masterclasses' },
@@ -1061,7 +1018,7 @@ stageCard.addEventListener('wheel', event => {
 }, { passive: true });
 
 if (window.Motion?.animate) {
-  const gridCards = [...document.querySelectorAll('.viksit-capability-grid article')];
+  const gridCards = [...document.querySelectorAll('.viksit-capability-grid article, .vik-guide article, .vik-guide .support')];
   function animateCampusCard(card, delay) {
     const animation = Motion.animate(card,
       reducedMotion ? { opacity: [.32, 1] } : { y: [46, 0], opacity: [.18, 1], scale: [.96, 1] },
@@ -1084,10 +1041,9 @@ if (window.Motion?.animate) {
     }, { amount: .26 });
   }
 }
-document.querySelectorAll('[data-scroll-flow]').forEach((button) => button.addEventListener('click', () => document.getElementById('event-flow').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' })));
+document.querySelectorAll('[data-scroll-flow]').forEach((button) => button.addEventListener('click', () => document.getElementById('hosting-guide').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' })));
 
 showProfileStep(defaultProfileStep);
-showOutcome(0);
 showEventFormat(eventCards[0].dataset.event);
 showStage(0);
 
@@ -1161,4 +1117,73 @@ const companyDemo = document.querySelector('.company-demo-dialog');
 document.querySelector('[data-company-demo]').addEventListener('click', () => {
   companyDemo.showModal();
   companyDemo.querySelector('.footer-policy-body').scrollTop = 0;
+});
+const faqPage = document.querySelector('.page-faq');
+const faqQuery = faqPage.querySelector('[data-faq-query]');
+const faqAudience = faqPage.querySelector('[data-faq-audience]');
+const faqCount = faqPage.querySelector('[data-faq-count]');
+const faqGroups = [...faqPage.querySelectorAll('[data-faq-group]')].map(section => ({
+  section,
+  topics: [...section.querySelectorAll('[data-faq-topic]')].map(topic => ({
+    topic,
+    entries: [...topic.querySelectorAll('details')].map(element => ({
+      element,
+      searchable: element.textContent.toLowerCase()
+    }))
+  }))
+}));
+
+function filterFAQs() {
+  const terms = faqQuery.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  let total = 0;
+  for (const { section, topics } of faqGroups) {
+    const selected = !faqAudience.value || section.dataset.faqGroup === faqAudience.value;
+    let audienceCount = 0;
+    for (const { topic, entries } of topics) {
+      let topicCount = 0;
+      for (const { element, searchable } of entries) {
+        element.hidden = !selected || !terms.every(term => searchable.includes(term));
+        if (!element.hidden) topicCount++;
+      }
+      topic.hidden = topicCount === 0;
+      audienceCount += topicCount;
+    }
+    section.hidden = audienceCount === 0;
+    total += audienceCount;
+  }
+  faqCount.textContent = total ? `${total} ${total === 1 ? 'question' : 'questions'}`
+    : 'No matching questions. Try a different search or audience.';
+}
+
+faqQuery.addEventListener('input', filterFAQs);
+faqAudience.addEventListener('change', filterFAQs);
+filterFAQs();
+
+const csrDialog = document.querySelector('#csr-sponsorship');
+const csrForm = csrDialog.querySelector('form');
+const csrEmailStatus = csrDialog.querySelector('.csr-email-status');
+
+for (const opener of document.querySelectorAll('[data-csr-form]')) {
+  opener.addEventListener('click', () => {
+    csrEmailStatus.hidden = true;
+    csrDialog.showModal();
+  });
+}
+csrDialog.querySelector('.csr-close').addEventListener('click', () => csrDialog.close());
+csrForm.addEventListener('input', () => { csrEmailStatus.hidden = true; });
+csrForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const data = new FormData(csrForm);
+  const fields = [
+    ['Company name', 'company'], ['Contact person', 'contact'],
+    ['Email address', 'email'], ['Mobile number', 'mobile'],
+    ['Location', 'location'], ['Students to sponsor', 'students']
+  ];
+  const body = ['Hello NCCN team,', '', 'We would like to discuss CSR sponsorship.', '',
+    ...fields.map(([label, field]) => label + ': ' + data.get(field).trim())
+  ].join('\r\n');
+  const draft = 'mailto:ar@proofile.in?subject=NCCN%20CSR%20partnership&body=' + encodeURIComponent(body);
+  csrEmailStatus.querySelector('a').href = draft;
+  csrEmailStatus.hidden = false;
+  window.location.href = draft;
 });
